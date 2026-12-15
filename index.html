@@ -1,2257 +1,1770 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#030611" id="meta-theme-color">
-  <meta name="description" content="Spotters Spain - Aviación & Spotting">
-  <title>Spotters Spain - Aviación & Spotting</title>
-
-  <!-- SDK WebintoApp -->
-  <script src="https://www.webintoapp.com/assets/js/webintoapp.js"></script>
-
-  <!-- Web App Manifest Inline Data URI -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Spotters Spain","short_name":"Spotters","start_url":".","display":"standalone","background_color":"#030611","theme_color":"#00d2ff"}'>
-
-  <!-- FontAwesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Puntos de Spotting - Spotters Spain</title>
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap');
-
-    :root {
-      --bg-dark: #030611;
-      --card-bg-start: rgba(12, 18, 45, 0.85);
-      --card-bg-end: rgba(6, 9, 24, 0.92);
-      --neon-cyan: #00d2ff;
-      --neon-green: #00ffcc;
-      --gold-yellow: #ffcc00;
-      --accent-red: #ff0055;
-      --chart-line: rgba(0, 210, 255, 0.12);
-    }
-
-    /* =========================================================
-        TEMAS FESTIVOS AUTOMÁTICOS (ESPAÑA & CATALUÑA)
-    ========================================================= */
-    body.theme-christmas {
-      --bg-dark: #050d1a;
-      --neon-cyan: #ff3366;
-      --neon-green: #2ecc71;
-      --gold-yellow: #f1c40f;
-      --chart-line: rgba(255, 51, 102, 0.15);
-    }
-    body.theme-christmas .hero-banner {
-      border-color: #f1c40f;
-      background: linear-gradient(135deg, rgba(40, 10, 20, 0.92) 0%, rgba(10, 25, 15, 0.95) 100%);
-    }
-
-    body.theme-kings {
-      --bg-dark: #0f051d;
-      --neon-cyan: #9b59b6;
-      --neon-green: #f1c40f;
-      --gold-yellow: #f39c12;
-      --chart-line: rgba(155, 89, 182, 0.18);
-    }
-
-    body.theme-valentine {
-      --bg-dark: #120309;
-      --neon-cyan: #ff4d6d;
-      --neon-green: #ff85a1;
-      --gold-yellow: #ffb3c1;
-    }
-
-    body.theme-santjordi {
-      --bg-dark: #140307;
-      --neon-cyan: #ff2a5f;
-      --neon-green: #ffcc00;
-      --gold-yellow: #ff1493;
-      --chart-line: rgba(255, 42, 95, 0.18);
-    }
-    body.theme-santjordi .hero-banner {
-      border-color: #ffcc00;
-      background: linear-gradient(135deg, rgba(45, 10, 25, 0.9) 0%, rgba(35, 25, 5, 0.95) 100%);
-    }
-
-    body.theme-easter {
-      --bg-dark: #0a0518;
-      --neon-cyan: #d4af37;
-      --neon-green: #a855f7;
-      --gold-yellow: #f59e0b;
-    }
-
-    body.theme-labor {
-      --bg-dark: #030d18;
-      --neon-cyan: #3b82f6;
-      --neon-green: #10b981;
-      --gold-yellow: #f59e0b;
-    }
-
-    body.theme-sanjuan {
-      --bg-dark: #1a0800;
-      --neon-cyan: #ff5500;
-      --neon-green: #ffcc00;
-      --gold-yellow: #ff0055;
-    }
-
-    body.theme-diadacat {
-      --bg-dark: #120b02;
-      --neon-cyan: #ffcc00;
-      --neon-green: #ff2a2a;
-      --gold-yellow: #ffcc00;
-      --chart-line: rgba(255, 204, 0, 0.18);
-    }
-    body.theme-diadacat .hero-banner {
-      border-color: #ff2a2a;
-      background: linear-gradient(135deg, rgba(40, 30, 5, 0.9) 0%, rgba(45, 10, 10, 0.95) 100%);
-    }
-
-    body.theme-merce {
-      --bg-dark: #050b1c;
-      --neon-cyan: #00e5ff;
-      --neon-green: #ffd700;
-      --gold-yellow: #ff4081;
-    }
-
-    body.theme-spain {
-      --bg-dark: #120303;
-      --neon-cyan: #c60b1e;
-      --neon-green: #ffc400;
-      --gold-yellow: #ffc400;
-      --chart-line: rgba(198, 11, 30, 0.18);
-    }
-    body.theme-spain .hero-banner {
-      border-color: #c60b1e;
-      background: linear-gradient(135deg, rgba(45, 10, 10, 0.9) 0%, rgba(30, 20, 5, 0.95) 100%);
-    }
-
-    body.theme-halloween {
-      --bg-dark: #0d0414;
-      --neon-cyan: #ff6600;
-      --neon-green: #9d4edd;
-      --gold-yellow: #ff9e00;
-      --chart-line: rgba(255, 102, 0, 0.18);
-    }
-
-    body.theme-constitution {
-      --bg-dark: #020b18;
-      --neon-cyan: #00d2ff;
-      --neon-green: #ffc400;
-      --gold-yellow: #c60b1e;
-    }
-
-    #holiday-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
-
     html, body {
       width: 100%;
-      min-height: 100vh;
-      background-color: var(--bg-dark);
-      font-family: 'Montserrat', sans-serif;
-      color: #ffffff;
-      overflow-x: hidden;
-      position: relative;
-      transition: background-color 0.5s ease;
-    }
-
-    .nautical-chart-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 50% 20%, rgba(0, 210, 255, 0.08) 0%, transparent 60%),
-        radial-gradient(circle at 80% 80%, rgba(0, 255, 204, 0.05) 0%, transparent 50%),
-        linear-gradient(var(--chart-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--chart-line) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
-    }
-
-    .compass-bg {
-      position: fixed;
-      top: 15%;
-      right: -100px;
-      width: 380px;
-      height: 380px;
-      opacity: 0.07;
-      pointer-events: none;
-      z-index: 0;
-      animation: slowRotate 120s linear infinite;
-    }
-
-    .compass-bg-left {
-      position: fixed;
-      bottom: 5%;
-      left: -120px;
-      width: 420px;
-      height: 420px;
-      opacity: 0.05;
-      pointer-events: none;
-      z-index: 0;
-      animation: slowRotateReverse 150s linear infinite;
-    }
-
-    @keyframes slowRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes slowRotateReverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
-
-    .app-wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 10px 10px 24px 10px;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .hero-banner {
-      position: relative;
-      width: 100%;
-      border-radius: 16px;
+      height: 100dvh;
+      min-height: 100%;
+      background: #13221a;
+      color: #f8fafc;
       overflow: hidden;
-      border: 1.5px solid rgba(255, 204, 0, 0.55);
-      background: 
-        radial-gradient(circle at 10% 20%, rgba(0, 210, 255, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 90% 80%, rgba(0, 255, 204, 0.15) 0%, transparent 40%),
-        linear-gradient(135deg, rgba(8, 16, 38, 0.95) 0%, rgba(4, 8, 20, 0.98) 100%);
-      box-shadow: 0 0 25px rgba(0, 210, 255, 0.25), 0 0 15px rgba(255, 204, 0, 0.18);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      backdrop-filter: blur(10px);
-      transition: all 0.5s ease;
-      animation: bannerFade 0.4s ease-out forwards;
+      position: fixed;
+      inset: 0;
     }
-
-    @keyframes bannerFade {
-      from { opacity: 0; transform: translateY(-5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero-nautical-overlay {
+    #map {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.16;
-      background-image: 
-        radial-gradient(circle at 70% 30%, rgba(0, 210, 255, 0.4) 0%, transparent 50%),
-        linear-gradient(rgba(0, 210, 255, 0.3) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 210, 255, 0.3) 1px, transparent 1px);
-      background-size: 100% 100%, 20px 20px, 20px 20px;
-    }
-
-    .banner-plane-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .flying-plane {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      opacity: 0.35;
-      filter: drop-shadow(0 0 4px var(--neon-cyan));
-    }
-
-    .flying-plane i {
-      font-size: 0.75rem;
-      color: var(--neon-cyan);
-    }
-
-    .flying-plane .reg-code {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.5rem;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.75);
-      letter-spacing: 0.5px;
-      background: rgba(0, 210, 255, 0.12);
-      border: 0.5px solid rgba(0, 210, 255, 0.3);
-      padding: 0px 4px;
-      border-radius: 4px;
-    }
-
-    .plane-anim-1 {
-      top: 12px;
-      animation: flyAcrossRight 16s linear infinite;
-    }
-
-    .plane-anim-2 {
-      top: 48px;
-      animation: flyAcrossLeft 22s linear infinite;
-      opacity: 0.25;
-    }
-
-    .plane-anim-3 {
-      bottom: 8px;
-      animation: flyAcrossRight 19s linear infinite 5s;
-      opacity: 0.3;
-    }
-
-    @keyframes flyAcrossRight {
-      0% { transform: translateX(-120px) translateY(4px) rotate(3deg); }
-      50% { transform: translateX(250px) translateY(-2px) rotate(1deg); }
-      100% { transform: translateX(650px) translateY(6px) rotate(4deg); }
-    }
-
-    @keyframes flyAcrossLeft {
-      0% { transform: translateX(650px) translateY(-2px) rotate(-183deg); }
-      50% { transform: translateX(250px) translateY(3px) rotate(-181deg); }
-      100% { transform: translateX(-120px) translateY(-4px) rotate(-185deg); }
-    }
-
-    .stripe-top-left {
-      position: absolute;
-      top: -22px;
-      left: -22px;
-      width: 58px;
-      height: 58px;
-      border-bottom: 4px solid var(--gold-yellow);
-      border-right: 4px solid var(--gold-yellow);
-      transform: rotate(45deg);
-      box-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .stripe-bottom-right {
-      position: absolute;
-      bottom: -22px;
-      right: -22px;
-      width: 48px;
-      height: 58px;
-      border-top: 4px solid var(--gold-yellow);
-      border-left: 4px solid var(--gold-yellow);
-      transform: rotate(45deg);
-      box-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .emblem-wrapper {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-    }
-
-    .radar-outer-ring {
-      position: absolute;
       width: 100%;
       height: 100%;
-      border-radius: 50%;
-      border: 2px solid var(--gold-yellow);
-      background: radial-gradient(circle, rgba(0, 40, 20, 0.8) 0%, rgba(0, 15, 5, 0.9) 70%, #000 100%);
-      box-shadow: 0 0 12px rgba(0, 255, 100, 0.5), inset 0 0 8px rgba(0, 255, 100, 0.5);
+      filter: saturate(1.55) contrast(1.14) brightness(0.96) hue-rotate(-6deg);
     }
 
-    .radar-sweep-line {
+    /* Barra superior responsiva */
+    .top-bar {
       position: absolute;
-      width: 50%;
-      height: 50%;
-      top: 0;
-      right: 0;
-      background: conic-gradient(from 0deg at 0% 100%, rgba(0, 255, 150, 0.7) 0deg, transparent 90deg);
-      transform-origin: 0% 100%;
-      animation: radarScan 3.5s linear infinite;
-      border-radius: 0 100% 0 0;
+      top: calc(8px + env(safe-area-inset-top));
+      left: calc(8px + env(safe-area-inset-left));
+      right: calc(8px + env(safe-area-inset-right));
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
     }
-
-    .plane-icon-center {
-      position: absolute;
-      font-size: 1.5rem;
-      color: #ffffff;
-      transform: translate(-6px, -6px) rotate(-35deg);
-      filter: drop-shadow(0 0 6px var(--neon-cyan));
-      z-index: 3;
-    }
-
-    .camera-icon-inside-radar {
-      position: absolute;
-      font-size: 0.9rem;
-      color: var(--neon-green);
-      transform: translate(10px, 8px);
-      filter: drop-shadow(0 0 6px var(--neon-green));
-      z-index: 3;
-      animation: cameraFlash 5s infinite;
-    }
-
-    @keyframes cameraFlash {
-      0%, 88%, 100% {
-        color: var(--neon-green);
-        filter: drop-shadow(0 0 6px var(--neon-green));
-        transform: translate(10px, 8px) scale(1);
-      }
-      92% {
-        color: #ffffff;
-        filter: drop-shadow(0 0 18px #ffffff) drop-shadow(0 0 30px var(--neon-green));
-        transform: translate(10px, 8px) scale(1.35);
-      }
-      95% {
-        color: #ffffff;
-        filter: drop-shadow(0 0 25px #ffffff) drop-shadow(0 0 40px #00ffff);
-        transform: translate(10px, 8px) scale(1.4);
-      }
-      97% {
-        color: var(--neon-green);
-        filter: drop-shadow(0 0 8px var(--neon-green));
-        transform: translate(10px, 8px) scale(1.1);
-      }
-    }
-
-    .text-banner-badge {
-      position: absolute;
-      bottom: -8px;
-      background: linear-gradient(180deg, #111, #000);
-      border: 1.5px solid var(--gold-yellow);
-      border-radius: 5px;
-      padding: 1px 6px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.9);
-      z-index: 5;
-      white-space: nowrap;
-    }
-
-    .text-banner-badge .title-main {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.55rem;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1;
-    }
-
-    .text-banner-badge .title-sub {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.42rem;
-      font-weight: 900;
-      color: var(--gold-yellow);
-      line-height: 1;
-    }
-
-    .neon-title-blue-large {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.5px;
-      text-shadow: 
-        0 0 4px #00d2ff,
-        0 0 10px #00d2ff,
-        0 0 20px rgba(0, 210, 255, 0.9),
-        0 0 30px rgba(0, 210, 255, 0.6);
-      white-space: nowrap;
-    }
-
-    @media (min-width: 640px) {
-      .neon-title-blue-large {
-        font-size: 1.65rem;
-      }
-    }
-
-    .grid-container {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card {
-      position: relative;
-      width: 100%;
-      background: linear-gradient(145deg, var(--card-bg-start), var(--card-bg-end));
-      border: 1.5px solid var(--card-color, var(--neon-cyan));
-      border-radius: 14px;
-      padding: 12px 4px 10px 4px;
+    .top-left, .top-right {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #ffffff;
-      box-shadow: 0 0 12px var(--card-glow, rgba(0, 210, 255, 0.15)), inset 0 0 12px var(--card-glow, rgba(0, 210, 255, 0.08));
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      overflow: hidden;
-      min-height: 88px;
-      backdrop-filter: blur(6px);
-      
-      opacity: 0;
-      transform: translateY(4px);
-      animation: cardPopIn 0.15s ease-out forwards;
+      gap: 6px;
+      pointer-events: auto;
     }
-
-    @keyframes cardPopIn {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .top-right {
+      align-items: flex-end;
     }
-
-    .card:nth-child(1) { animation-delay: 0.01s; }
-    .card:nth-child(2) { animation-delay: 0.03s; }
-    .card:nth-child(3) { animation-delay: 0.05s; }
-    .card:nth-child(4) { animation-delay: 0.07s; }
-    .card:nth-child(5) { animation-delay: 0.09s; }
-    .card:nth-child(6) { animation-delay: 0.11s; }
-    .card:nth-child(7) { animation-delay: 0.13s; }
-    .card:nth-child(8) { animation-delay: 0.15s; }
-    .card:nth-child(9) { animation-delay: 0.17s; }
-
-    .card:active, .card:hover {
-      transform: translateY(-3px) scale(1.02);
-      border-color: var(--card-color, var(--neon-green));
-      box-shadow: 0 0 20px var(--card-color, var(--neon-green)), inset 0 0 14px var(--card-glow, var(--neon-green));
-    }
-
-    .icon-wrapper {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1.5px solid var(--card-color, var(--neon-cyan));
+    .filters-row {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 6px;
-      box-shadow: 0 0 10px var(--card-glow, rgba(0, 210, 255, 0.2));
-      transition: all 0.25s ease;
+      flex-direction: column;
+      gap: 6px;
     }
-
-    .card:hover .icon-wrapper, .card:active .icon-wrapper {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--card-color, var(--neon-green));
-      box-shadow: 0 0 15px var(--card-color, var(--neon-green));
-    }
-
-    .icon-box {
-      font-size: 1.35rem;
-      color: var(--card-color, var(--neon-cyan));
-      text-shadow: 0 0 8px var(--card-color, var(--neon-cyan));
-      transition: all 0.25s ease;
-    }
-
-    .card:hover .icon-box, .card:active .icon-box {
-      color: var(--card-color, var(--neon-green));
-      text-shadow: 0 0 14px var(--card-color, var(--neon-green));
-    }
-
-    .card-title {
-      font-size: 0.72rem;
+    .pill-btn {
+      background: rgba(16, 21, 32, 0.94);
+      border: 1px solid #2e3d58;
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
       font-weight: 700;
-      text-align: center;
-      line-height: 1.15;
-      letter-spacing: -0.2px;
-      text-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
-      padding: 0 2px;
-    }
-
-    .card-radar { --card-color: #ff3b30; --card-glow: rgba(255, 59, 48, 0.3); }
-    .card-mapa { --card-color: #00e6a8; --card-glow: rgba(0, 230, 168, 0.3); }
-    .card-meteo { --card-color: #ffb300; --card-glow: rgba(255, 179, 0, 0.3); }
-    .card-noticias { --card-color: #1e90ff; --card-glow: rgba(30, 144, 255, 0.3); }
-    .card-aerolineas { --card-color: #00d2ff; --card-glow: rgba(0, 210, 255, 0.3); }
-    .card-simfoto { --card-color: #e040fb; --card-glow: rgba(224, 64, 251, 0.3); }
-    .card-infoaeropuerto { --card-color: #9c27b0; --card-glow: rgba(156, 39, 176, 0.3); }
-    .card-enlaces { --card-color: #ff7043; --card-glow: rgba(255, 112, 67, 0.3); }
-    .card-avistamientos { --card-color: #aeea00; --card-glow: rgba(174, 234, 0, 0.3); }
-
-    .meteo-section {
-      position: relative;
-      background: linear-gradient(145deg, rgba(12, 18, 45, 0.9), rgba(6, 10, 26, 0.95));
-      border: 1.5px solid var(--neon-cyan);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 0 16px rgba(0, 210, 255, 0.2);
-      margin-bottom: 16px;
-      backdrop-filter: blur(8px);
-      overflow: hidden;
-      opacity: 0;
-      transform: translateY(4px);
-      animation: cardPopIn 0.15s ease-out 0.18s forwards;
-    }
-
-    .meteo-sky-bg {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-      transition: background 1.5s ease;
-    }
-
-    .meteo-sky-bg.day-sky {
-      background: radial-gradient(circle at 50% 120%, rgba(255, 200, 50, 0.18) 0%, rgba(0, 150, 255, 0.08) 50%, transparent 85%);
-    }
-
-    .meteo-sky-bg.night-sky {
-      background: radial-gradient(circle at 50% 120%, rgba(100, 150, 255, 0.12) 0%, rgba(10, 15, 35, 0.25) 60%, transparent 90%);
-    }
-
-    .meteo-stars {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      background-image: 
-        radial-gradient(1.2px 1.2px at 15% 20%, rgba(255,255,255,0.9), transparent),
-        radial-gradient(1.8px 1.8px at 35% 12%, rgba(255,255,255,0.95), transparent),
-        radial-gradient(1.2px 1.2px at 65% 25%, rgba(255,255,255,0.8), transparent),
-        radial-gradient(1.5px 1.5px at 85% 15%, rgba(255,255,255,0.9), transparent);
-      transition: opacity 1.5s ease;
-    }
-    .meteo-sky-bg.night-sky .meteo-stars {
-      opacity: 0.75;
-    }
-
-    .astro-body {
-      position: absolute;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      top: 0;
-      left: 0;
-      transform: translate(-50%, -50%);
-      transition: all 0.6s ease-out;
-      z-index: 1;
-    }
-
-    .astro-body.sun {
-      background: radial-gradient(circle, #ffffff 15%, #fff5a0 35%, #ffaa00 70%, #ff6600 100%);
-      box-shadow: 
-        0 0 10px #ffffff,
-        0 0 20px #ffea00,
-        0 0 40px rgba(255, 170, 0, 0.8),
-        0 0 60px rgba(255, 102, 0, 0.4);
-      animation: sunCoronaGlow 3s ease-in-out infinite alternate;
-    }
-
-    @keyframes sunCoronaGlow {
-      0% {
-        box-shadow: 
-          0 0 10px #ffffff,
-          0 0 18px #ffea00,
-          0 0 35px rgba(255, 170, 0, 0.7),
-          0 0 50px rgba(255, 102, 0, 0.3);
-        transform: translate(-50%, -50%) scale(0.98);
-      }
-      100% {
-        box-shadow: 
-          0 0 14px #ffffff,
-          0 0 26px #ffea00,
-          0 0 48px rgba(255, 170, 0, 0.9),
-          0 0 70px rgba(255, 102, 0, 0.5);
-        transform: translate(-50%, -50%) scale(1.04);
-      }
-    }
-
-    .astro-body.moon {
-      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #cbd5e1 45%, #94a3b8 80%, #64748b 100%);
-      box-shadow: 
-        0 0 12px rgba(224, 242, 254, 0.9),
-        0 0 28px rgba(186, 230, 253, 0.4),
-        inset -3px -3px 6px rgba(15, 23, 42, 0.65);
-      position: absolute;
-    }
-
-    .astro-body.moon::before {
-      content: '';
-      position: absolute;
-      top: 6px;
-      left: 14px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(100, 116, 139, 0.35);
-      box-shadow: 
-        inset 1px 1px 2px rgba(0,0,0,0.5),
-        -8px 10px 0 -1px rgba(100, 116, 139, 0.3),
-        2px 14px 0 -2px rgba(100, 116, 139, 0.35),
-        -4px 18px 0 -2px rgba(100, 116, 139, 0.25);
-    }
-
-    .astro-body.moon::after {
-      content: '';
-      position: absolute;
-      top: 15px;
-      left: 8px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(71, 85, 105, 0.25);
-      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.4);
-    }
-
-    .meteo-content-relative {
-      position: relative;
-      z-index: 2;
-    }
-
-    .meteo-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 210, 255, 0.2);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .meteo-title-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .meteo-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--neon-cyan);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      text-shadow: 0 0 8px var(--neon-cyan);
-    }
-
-    .live-status-pill {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.52rem;
-      font-weight: 800;
-      color: var(--neon-green);
-      background: rgba(0, 255, 204, 0.1);
-      border: 1px solid rgba(0, 255, 204, 0.4);
-      border-radius: 12px;
-      padding: 1.5px 6px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      box-shadow: 0 0 8px rgba(0, 255, 204, 0.25);
-      transition: all 0.2s ease;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      text-decoration: none;
+      max-width: 100%;
     }
-
-    .live-status-pill:hover, .live-status-pill:active {
-      background: rgba(0, 255, 204, 0.25);
-      border-color: var(--neon-green);
-      transform: scale(1.05);
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .pill-btn.whatsapp {
+      background: #122b1e;
+      border-color: #22c55e;
+      color: #86efac;
     }
-
-    .live-pulse-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: var(--neon-green);
-      box-shadow: 0 0 6px var(--neon-green);
-      animation: pulseGlow 1.5s infinite;
-    }
-
-    @keyframes pulseGlow {
-      0% { opacity: 0.3; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.2); }
-      100% { opacity: 0.3; transform: scale(0.8); }
+    .pill-btn.help {
+      background: #172033;
+      border-color: #38bdf8;
+      color: #bae6fd;
     }
 
     .airport-select {
-      background: rgba(5, 8, 20, 0.9);
-      color: var(--neon-green);
-      border: 1px solid var(--neon-green);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
+      width: 100%;
+      max-width: 240px;
+      min-width: 0;
+      background: rgba(16, 21, 32, 0.96);
+      border: 1px solid #2e3d58;
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
       font-weight: 700;
       outline: none;
-      box-shadow: 0 0 6px rgba(0, 255, 204, 0.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
 
-    .meteo-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .top-left {
+        width: 100%;
+        gap: 6px;
+      }
+      .top-left .pill-btn.primary {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .filters-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
+      }
+      .airport-select {
+        max-width: 100%;
+        width: 100%;
+        font-size: 10.5px;
+        padding: 6px 8px;
+      }
+      .top-right {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+      }
+      .top-right .pill-btn {
+        padding: 5px 8px;
+        font-size: 10px;
+        min-width: 0;
+      }
+      #spotsCounter {
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #whatsappSupportBtn,
+      .pill-btn.help {
+        flex: 0 0 auto;
+      }
     }
 
-    .meteo-card-small {
-      background: rgba(0, 210, 255, 0.05);
-      border: 1px solid rgba(0, 210, 255, 0.2);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-      backdrop-filter: blur(4px);
+    @media (max-width: 350px) {
+      .top-right .pill-btn {
+        padding: 5px 6px;
+        font-size: 9.5px;
+        gap: 3px;
+      }
     }
 
-    .meteo-icon-temp { color: #ff7043 !important; filter: drop-shadow(0 0 6px rgba(255, 112, 67, 0.7)); }
-    .meteo-icon-wind { color: #00d2ff !important; filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.7)); }
-    .meteo-icon-vis  { color: #1e90ff !important; filter: drop-shadow(0 0 6px rgba(30, 144, 255, 0.7)); }
-    .meteo-icon-cloud{ color: #80d8ff !important; filter: drop-shadow(0 0 6px rgba(128, 216, 255, 0.7)); }
-
-    .meteo-card-small i {
-      font-size: 0.95rem;
-      margin-bottom: 2px;
+    .mapboxgl-ctrl-bottom-left,
+    .mapboxgl-ctrl-bottom-right {
+      bottom: calc(6px + env(safe-area-inset-bottom));
     }
 
-    .meteo-card-small .val {
-      font-size: 0.85rem;
-      font-weight: 800;
+    .bottom-hint {
+      position: absolute;
+      bottom: calc(34px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      background: rgba(16, 21, 32, 0.94);
+      border: 1px solid #2e3d58;
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11px;
+      font-weight: 600;
+      max-width: calc(100vw - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    .bottom-hint.show { display: block; }
+    .bottom-hint.picking {
+      background: rgba(30, 58, 138, 0.96);
+      border-color: #93c5fd;
       color: #fff;
     }
 
-    .meteo-card-small .lbl {
-      font-size: 0.58rem;
-      color: #88a0c0;
-      text-transform: uppercase;
-    }
-
-    .spotter-tips-container {
-      background: rgba(0, 255, 204, 0.05);
-      border: 1px dashed var(--neon-green);
-      border-radius: 12px;
-      padding: 10px 12px;
-      position: relative;
-      backdrop-filter: blur(4px);
-    }
-
-    .spotter-tips-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--neon-green);
-      text-shadow: 0 0 6px var(--neon-green);
+    /* Marcador de punto */
+    .spot-marker {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .spotter-tip-item {
-      font-size: 0.75rem;
-      color: #d1e4ff;
-      line-height: 1.35;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    .spotter-tip-item i {
-      color: var(--gold-yellow);
-      font-size: 0.7rem;
-      margin-top: 3px;
-    }
-
-    .news-headlines-wrapper {
-      margin-top: 10px;
-      background: rgba(3, 8, 22, 0.75);
-      border: 1px solid rgba(0, 210, 255, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow: hidden;
-      box-shadow: inset 0 0 8px rgba(0, 210, 255, 0.1);
       cursor: pointer;
-      transition: all 0.2s ease;
+      user-select: none;
     }
-
-    .news-headlines-wrapper:hover {
-      background: rgba(0, 210, 255, 0.12);
-      border-color: #00d2ff;
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.3);
-    }
-
-    .news-headline-badge {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.6rem;
-      font-weight: 900;
-      color: #00d2ff;
-      background: rgba(0, 210, 255, 0.15);
-      border: 1px solid #00d2ff;
-      border-radius: 4px;
-      padding: 2px 6px;
+    .spot-marker-pill {
+      background: #121722;
+      border: 1.5px solid #38bdf8;
+      color: #f8fafc;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      margin-bottom: 2px;
       white-space: nowrap;
-      text-shadow: 0 0 5px #00d2ff;
-    }
-
-    .headline-text-container {
-      flex: 1;
-      height: 20px;
+      max-width: 135px;
       overflow: hidden;
-      position: relative;
-    }
-
-    .headline-single-item {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      white-space: nowrap;
       text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .spot-marker.is-service .spot-marker-pill {
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+    .spot-marker-cam-svg {
+      width: 34px;
+      height: 36px;
+      display: block;
+      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.75));
+    }
+    .spot-type-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #064e3b;
+      border: 2px solid #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Marcador de servicio/recurso */
+    .service-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .service-marker-pill {
+      background: #0f172a;
+      border: 1.5px solid #34d399;
+      color: #a7f3d0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      max-width: 120px;
       overflow: hidden;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: all 0.5s ease-in-out;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .service-marker-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #064e3b;
+      border: 2px solid #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
     }
 
-    .headline-single-item.active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .headline-single-item.exit {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-
+    /* Modales posicionados más arriba */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 17, 0.85);
-      backdrop-filter: blur(8px);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
+      z-index: 30;
+      background: rgba(6, 9, 15, 0.78);
+      display: none;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+      padding: 12px;
+      padding-top: calc(18px + env(safe-area-inset-top));
+      padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      overflow-y: auto;
     }
-
-    .modal-backdrop.active {
-      opacity: 1;
-      pointer-events: auto;
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.keyboard-open {
+      align-items: flex-start;
+      padding-top: calc(8px + env(safe-area-inset-top));
     }
-
     .modal-card {
-      background: linear-gradient(145deg, #0c122d, #060a1a);
-      border: 2px solid var(--neon-cyan);
-      border-radius: 20px;
       width: 100%;
-      max-width: 440px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 0 30px var(--neon-cyan);
-      position: relative;
-      transform: scale(0.9);
-      transition: transform 0.3s ease;
+      max-width: 520px;
+      max-height: 84dvh;
+      background: #121722;
+      border: 1.5px solid #2e3d58;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
     }
-
-    .modal-backdrop.active .modal-card {
-      transform: scale(1);
+    .modal-backdrop.keyboard-open .modal-card {
+      max-height: var(--vv-height, 58dvh);
     }
-
-    .game-badge {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: var(--neon-green);
-      text-shadow: 0 0 12px var(--neon-green);
-      margin-bottom: 6px;
+    .modal-header {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #222c40;
+      padding-bottom: 8px;
+    }
+    .modal-title { font-size: 14px; font-weight: 800; color: #f8fafc; }
+    .modal-sub { font-size: 10.5px; color: #94a3b8; }
+    .close-btn {
+      background: #1b2332;
+      border: 1px solid #33425e;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Progreso y tarjeta de campo por campo */
+    .wizard-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .wizard-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .wizard-progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1b2436;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .wizard-progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: #2563eb;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .wizard-step-panel {
+      display: none;
+      background: #171e2c;
+      border: 1px solid #27344b;
+      border-radius: 12px;
+      padding: 12px;
+      flex-direction: column;
       gap: 8px;
     }
-
-    .quiz-option-btn {
-      width: 100%;
-      background: rgba(0, 210, 255, 0.08);
-      border: 1.5px solid var(--neon-cyan);
-      color: #ffffff;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-align: left;
-      margin-bottom: 8px;
-      transition: all 0.2s ease;
-      cursor: pointer;
+    .wizard-step-panel.active {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
-
-    .quiz-option-btn:hover {
-      background: rgba(0, 255, 204, 0.2);
-      border-color: var(--neon-green);
-      transform: translateX(3px);
-    }
-
-    .quiz-option-btn.correct {
-      background: rgba(0, 255, 204, 0.3) !important;
-      border-color: var(--neon-green) !important;
-      color: #ffffff;
-    }
-
-    .quiz-option-btn.wrong {
-      background: rgba(255, 0, 85, 0.3) !important;
-      border-color: var(--accent-red) !important;
-      color: #ffffff;
-    }
-
-    .footer-neon {
-      margin-top: 10px;
-      padding-top: 16px;
-      position: relative;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .footer-neon::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent 0%, var(--neon-cyan) 30%, var(--neon-green) 70%, transparent 100%);
-      box-shadow: 0 0 12px var(--neon-cyan), 0 0 8px var(--neon-green);
-    }
-
-    .embedded-info-btn {
-      position: relative;
-      top: 0;
-      left: 0;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #030611;
-      border: 1.5px solid #ffcc00;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      box-shadow: 0 0 8px rgba(255, 204, 0, 0.7), inset 0 0 4px rgba(255, 204, 0, 0.4);
-      z-index: 10;
-      transition: all 0.2s ease;
-    }
-
-    .embedded-info-btn:hover, .embedded-info-btn:active {
-      transform: scale(1.2);
-      box-shadow: 0 0 12px rgba(255, 204, 0, 1);
-      border-color: #ffffff;
-    }
-
-    .embedded-info-btn .info-plane-icon {
-      font-size: 0.65rem;
-      color: #ffcc00;
-      filter: drop-shadow(0 0 3px rgba(255, 204, 0, 0.9));
-      transform: rotate(-35deg);
-    }
-
-    .footer-text {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
-    }
-
-    .whatsapp-futuristic-toast {
-      position: fixed;
-      bottom: 56px;
-      left: 16px;
-      max-width: 270px;
-      background: linear-gradient(135deg, rgba(8, 16, 38, 0.96), rgba(3, 8, 22, 0.98));
-      border: 1.5px solid #ffcc00;
-      border-radius: 14px 14px 14px 2px;
-      padding: 10px 12px;
-      box-shadow: 0 0 18px rgba(255, 204, 0, 0.35), inset 0 0 10px rgba(0, 210, 255, 0.15);
-      z-index: 101;
-      opacity: 0;
-      transform: translateY(20px) scale(0.85);
-      pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      backdrop-filter: blur(10px);
-    }
-
-    .whatsapp-futuristic-toast.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .whatsapp-futuristic-toast::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 6px;
-      width: 0;
-      height: 0;
-      border-right: 8px solid transparent;
-      border-left: 2px solid transparent;
-      border-top: 8px solid #ffcc00;
-    }
-
-    .toast-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(255, 204, 0, 0.2);
-      padding-bottom: 4px;
-    }
-
-    .toast-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.62rem;
-      font-weight: 800;
-      color: #ffcc00;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      text-shadow: 0 0 6px rgba(255, 204, 0, 0.6);
-    }
-
-    .toast-time {
-      font-size: 0.55rem;
-      color: rgba(255, 255, 255, 0.6);
-      font-weight: 600;
-    }
-
-    .toast-body {
-      font-size: 0.68rem;
-      color: #e2e8f0;
+    .wizard-step-hint {
+      font-size: 11px;
+      color: #94a3b8;
       line-height: 1.35;
-      font-weight: 500;
+    }
+    .wizard-nav-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .wizard-prev-btn {
+      flex: 1;
+      background: #1b2332;
+      border: 1px solid #33425e;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wizard-prev-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .wizard-next-btn {
+      flex: 2;
+      background: #2563eb;
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    @keyframes radarScan { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .warning-box {
+      background: #241910;
+      border: 1px solid #d97706;
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #fef3c7;
+      line-height: 1.45;
+    }
+    .warning-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #fde68a;
+      font-size: 11px;
+    }
+
+    .help-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .help-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #171e2c;
+      border: 1px solid #27344b;
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+    .help-step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .help-step-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+    .help-step-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .input, .select, .textarea {
+      width: 100%;
+      background: #0f141e;
+      border: 1px solid #2c3952;
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .textarea { min-height: 76px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: #60a5fa; }
+
+    .coord-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #101622;
+      border: 1px solid #27344b;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #93c5fd;
+    }
+    .small-btn {
+      background: #1d293d;
+      border: 1px solid #3b82f6;
+      color: #dbeafe;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-submit {
+      flex: 2;
+      background: #2563eb;
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .spot-photo {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid #28354d;
+      background: #0f141e;
+    }
+    .spot-meta-box {
+      background: #171e2c;
+      border: 1px solid #27344b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .gmaps-link {
+      flex: 1;
+      text-align: center;
+      background: #162a22;
+      border: 1px solid #22c55e;
+      color: #86efac;
+      text-decoration: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .notes-section {
+      border-top: 1px solid #222c40;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .note-form-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-form-row .note-author {
+      flex: 1 1 100px;
+      min-width: 90px;
+    }
+    .note-form-row .note-text {
+      flex: 2 1 160px;
+      min-width: 140px;
+    }
+    .note-item {
+      background: #171e2c;
+      border: 1px solid #27344b;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(116px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: #121722;
+      border: 1.5px solid #38bdf8;
+      color: #f8fafc;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
+  <div id="map"></div>
 
-  <!-- CANVAS EFECTOS FESTIVOS -->
-  <canvas id="holiday-canvas"></canvas>
-
-  <!-- COMPASS FONDO CARTA NÁUTICA -->
-  <div class="nautical-chart-bg"></div>
-  <svg class="compass-bg" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="48" fill="none" stroke="#00d2ff" stroke-width="0.5" stroke-dasharray="1,1"/>
-    <circle cx="50" cy="50" r="40" fill="none" stroke="#00ffcc" stroke-width="0.3"/>
-    <path d="M50,2 L54,42 L98,50 L54,58 L50,98 L46,58 L2,50 L46,42 Z" fill="none" stroke="#00d2ff" stroke-width="0.5"/>
-    <path d="M50,15 L52,44 L85,50 L52,56 L50,85 L48,56 L15,50 L48,44 Z" fill="none" stroke="#00ffcc" stroke-width="0.3"/>
-  </svg>
-
-  <svg class="compass-bg-left" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="46" fill="none" stroke="#00ffcc" stroke-width="0.5"/>
-    <path d="M50,5 L55,45 L95,50 L55,55 L50,95 L45,55 L5,50 L45,45 Z" fill="none" stroke="#00d2ff" stroke-width="0.4"/>
-  </svg>
-
-  <div class="app-wrapper">
-
-    <!-- BANNER DE ENCABEZADO SPOTTERS SPAIN -->
-    <header class="hero-banner">
-      <div class="hero-nautical-overlay"></div>
-      
-      <!-- Capa de Aviones Volando en el Banner -->
-      <div class="banner-plane-layer">
-        <div class="flying-plane plane-anim-1">
-          <i class="fa-solid fa-plane"></i>
-          <span class="reg-code">EC-MJU</span>
-        </div>
-        <div class="flying-plane plane-anim-2">
-          <i class="fa-solid fa-plane"></i>
-          <span class="reg-code">EC-LKY</span>
-        </div>
-        <div class="flying-plane plane-anim-3">
-          <i class="fa-solid fa-plane"></i>
-          <span class="reg-code">EC-NAJ</span>
-        </div>
-      </div>
-
-      <div class="stripe-top-left"></div>
-      <div class="stripe-bottom-right"></div>
-      
-      <!-- CONTENEDOR PRINCIPAL DEL BANNER -->
-      <div class="relative z-10 flex items-center gap-3">
-        <div class="emblem-wrapper">
-          <div class="radar-outer-ring">
-            <div class="radar-sweep-line"></div>
-          </div>
-          <i class="fa-solid fa-plane plane-icon-center" id="hero-plane-icon"></i>
-          <i class="fa-solid fa-camera camera-icon-inside-radar"></i>
-          <div class="text-banner-badge">
-            <div class="title-main">SPOTTERS</div>
-            <div class="title-sub"><i class="fa-solid fa-star text-[7px] mr-0.5"></i>SPAIN</div>
-          </div>
-        </div>
-
-        <div class="flex-1 pl-1 min-w-0">
-          <h1 class="neon-title-blue-large">
-            Spotters Spain:
-          </h1>
-          <p class="text-[0.7rem] sm:text-xs text-slate-200 font-medium leading-tight whitespace-nowrap mt-0.5 drop-shadow">
-            la aviación de España en tu bolsillo.
-          </p>
-          <!-- CARTELES DE FESTIVIDAD AUTOMÁTICOS -->
-          <div id="holiday-badge" class="holiday-doodle-badge">
-            <i class="fa-solid fa-sparkles mr-1"></i> <span id="holiday-title"></span>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <main class="grid-container">
-
-      <!-- 1. Radar T Real (Rojo Neón) -->
-      <a href="radar_trafico.html" class="card card-radar" title="Radar T Real">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-crosshairs"></i></div>
-        </div>
-        <div class="card-title">Radar T Real</div>
-      </a>
-
-      <!-- 2. Mapa Spotting (Verde Esmeralda Neón) -->
-      <a href="p_spotting.html" class="card card-mapa" title="Mapa spotting">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-map-location-dot"></i></div>
-        </div>
-        <div class="card-title">Mapa spotting</div>
-      </a>
-
-      <!-- 3. Meteorología (Amarillo Neón) -->
-      <a href="meteorologia.html" class="card card-meteo" title="Meteorología">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-cloud-sun-rain"></i></div>
-        </div>
-        <div class="card-title">Meteorología</div>
-      </a>
-
-      <!-- 4. Noticias (Azul Neón) -->
-      <a href="noticias.html" class="card card-noticias" title="Noticias">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-newspaper"></i></div>
-        </div>
-        <div class="card-title">Noticias</div>
-      </a>
-
-      <!-- 5. Aerolíneas (Cian Neón) -->
-      <a href="aerolineas.html" class="card card-aerolineas" title="Aerolíneas">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-plane-departure"></i></div>
-        </div>
-        <div class="card-title">Aerolíneas</div>
-      </a>
-
-      <!-- 6. Sim. Fotografía (Rosa Neón) -->
-      <a href="simulacion_fotos.html" class="card card-simfoto" title="Sim. Fotografía">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-camera-retro"></i></div>
-        </div>
-        <div class="card-title">Sim. Fotografía</div>
-      </a>
-
-      <!-- 7. Info. Aeropuerto (Púrpura Neón) -->
-      <a href="info_aeropu.html" class="card card-infoaeropuerto" title="Info. Aeropuerto">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-plane-arrival"></i></div>
-        </div>
-        <div class="card-title">Info. Aeropuerto</div>
-      </a>
-
-      <!-- 8. Enlaces externos (Naranja Neón) -->
-      <a href="enlaces.html" class="card card-enlaces" title="Enlaces externos">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
-        </div>
-        <div class="card-title">Enlaces externos</div>
-      </a>
-
-      <!-- 9. Avistamientos (Verde Lima Neón) -->
-      <a href="avistament.html" class="card card-avistamientos" title="Avistamientos">
-        <div class="icon-wrapper">
-          <div class="icon-box"><i class="fa-solid fa-eye"></i></div>
-        </div>
-        <div class="card-title">Avistamientos</div>
-      </a>
-
-    </main>
-
-    <!-- METEOSPOTTERS CON SOL/LUNA DINÁMICOS REALISTAS -->
-    <section class="meteo-section" id="meteo-section">
-      <!-- CAPA DE FONDO DEL CIELO CON ESTRELLAS Y ASTRO -->
-      <div class="meteo-sky-bg" id="meteo-sky-bg">
-        <div class="meteo-stars"></div>
-        <div class="astro-body" id="astro-body"></div>
-      </div>
-
-      <!-- CONTENIDO PRINCIPAL DE METEO -->
-      <div class="meteo-content-relative">
-        <div class="meteo-header">
-          <div class="meteo-title-group">
-            <div class="meteo-title">
-              <i class="fa-solid fa-cloud-bolt text-yellow-400"></i> MeteoSpotters
-            </div>
-            <!-- ELEMENTO EN VIVO INTEGRADO -->
-            <div class="live-status-pill" id="live-refresh-btn" title="Click para ver la meteorología completa">
-              <span class="live-pulse-dot"></span> EN VIVO
-            </div>
-          </div>
-          <select id="airport-select" class="airport-select">
-            <option value="LEBL">Barcelona (LEBL)</option>
-            <option value="LEMD">Madrid (LEMD)</option>
-            <option value="LEPA">Palma (LEPA)</option>
-            <option value="LEMG">Málaga (LEMG)</option>
-            <option value="LEZL">Sevilla (LEZL)</option>
-          </select>
-        </div>
-
-        <div class="meteo-grid" id="meteo-grid">
-          <div class="meteo-card-small">
-            <i class="fa-solid fa-temperature-half meteo-icon-temp"></i>
-            <div class="val" id="m-temp">--°C</div>
-            <div class="lbl">Temp.</div>
-          </div>
-          <div class="meteo-card-small">
-            <i class="fa-solid fa-wind meteo-icon-wind"></i>
-            <div class="val" id="m-wind">-- kt</div>
-            <div class="lbl">Viento</div>
-          </div>
-          <div class="meteo-card-small">
-            <i class="fa-solid fa-eye meteo-icon-vis"></i>
-            <div class="val" id="m-vis">-- km</div>
-            <div class="lbl">Visib.</div>
-          </div>
-          <div class="meteo-card-small">
-            <i class="fa-solid fa-cloud meteo-icon-cloud"></i>
-            <div class="val" id="m-cloud">--%</div>
-            <div class="lbl">Nubes</div>
-          </div>
-        </div>
-
-        <div class="spotter-tips-container">
-          <div class="spotter-tips-title">
-            <i class="fa-solid fa-camera"></i> Tip Spotter en tiempo real:
-          </div>
-          <div id="spotter-tips-list">
-            <div class="spotter-tip-item"><i class="fa-solid fa-spinner fa-spin"></i> Obteniendo condiciones de pista...</div>
-          </div>
-        </div>
-
-        <!-- PRINCIPALES TITULARES DE AVIACIÓN -->
-        <div class="news-headlines-wrapper" id="btn-open-news-modal" title="Haz clic para ver el cartel de la noticia completa">
-          <div class="news-headline-badge">
-            <i class="fa-solid fa-newspaper mr-1"></i> TITULARES
-          </div>
-          <div class="headline-text-container" id="headline-text-container">
-            <div class="headline-single-item active">Airbus y Boeing aumentan sus entregas de aviones comerciales.</div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- FOOTER CON BOTÓN AMARILLO Y BOTÓN DE CAMPANA INTEGRADOS -->
-    <footer class="footer-neon">
-      <a href="acerca.html" class="embedded-info-btn" title="Acerca de Spotters Spain">
-        <i class="fa-solid fa-plane info-plane-icon"></i>
-      </a>
-
-      <!-- BOTÓN DE NOTIFICACIONES PUSH MANUALES -->
-      <button id="btn-activar-push" onclick="solicitarPermisoPushManual()" title="Activar Notificaciones Push" class="embedded-info-btn" style="border-color: #00d2ff; box-shadow: 0 0 8px rgba(0, 210, 255, 0.7); cursor: pointer;">
-        <i class="fa-solid fa-bell" style="font-size: 0.65rem; color: #00d2ff; filter: drop-shadow(0 0 3px rgba(0, 210, 255, 0.9));"></i>
+  <div class="top-bar">
+    <div class="top-left">
+      <button type="button" class="pill-btn primary" onclick="solicitarAdvertenciaAntesDeAnadir()">
+        📍 Añadir punto de spotting
       </button>
+      <div class="filters-row">
+        <select id="airportFilter" class="airport-select" onchange="filtrarAeropuerto()">
+          <option value="ALL" selected>🌍 Toda España</option>
+        </select>
+        <select id="serviceFilter" class="airport-select" onchange="renderizarMarcadoresServicios()">
+          <option value="ALL" selected>🧭 Todos los servicios</option>
+          <option value="NONE">🚫 Ocultar servicios</option>
+          <option value="shade">🌳 Sombra</option>
+          <option value="water">💧 Agua</option>
+          <option value="buy">🛒 Compras / Bar / Tienda</option>
+          <option value="restroom">🚻 Baños</option>
+          <option value="parking">🅿️ Parking</option>
+        </select>
+      </div>
+    </div>
 
-      <p class="footer-text">derechos reservados 2026</p>
-    </footer>
-
+    <div class="top-right">
+      <span id="spotsCounter" class="pill-btn">📸 0 visibles · 0 aprobados</span>
+      <a id="whatsappSupportBtn" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn whatsapp">
+        💬 Soporte
+      </a>
+      <button type="button" class="pill-btn help" onclick="abrirModal('helpSpotModal')" aria-label="Ayuda sobre cómo añadir un punto">
+        ❓ Ayuda
+      </button>
+    </div>
   </div>
 
-  <!-- BUBBLE / MENSAJE TIPO WHATSAPP FUTURISTA -->
-  <div id="wa-info-toast" class="whatsapp-futuristic-toast">
-    <div class="toast-header">
-      <span class="toast-title"><i class="fa-brands fa-whatsapp"></i> Spotters Bot</span>
-      <span class="toast-time">ahora</span>
-    </div>
-    <div class="toast-body">
-      Consejo de la app: Recuerda que en el botón de información situado abajo a la izquierda icono avión, puedes consultar la guía y el funcionamiento detallado de Spotters Spain.
-    </div>
-  </div>
+  <div id="bottomHint" class="bottom-hint"></div>
+  <div id="toast" class="toast"></div>
 
-  <!-- MODAL METEOSPOTTERS (RESUMEN GENERAL DE TODOS LOS AEROPUERTOS) -->
-  <div id="modal-meteo-all" class="modal-backdrop">
-    <div class="modal-card border-cyan-400 shadow-cyan-400/40 max-w-lg text-left">
-      <div class="flex justify-between items-center mb-3 pb-2 border-b border-cyan-500/30">
-        <div class="font-bold text-sm text-cyan-400 flex items-center gap-2">
-          <i class="fa-solid fa-cloud-bolt text-yellow-400"></i> MeteoSpotters - Red España
+  <!-- Modal Ayuda: Paso a paso -->
+  <div id="helpSpotModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'helpSpotModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">❓ Cómo agregar un punto de spotting</div>
+          <div class="modal-sub">Guía rápida paso a paso</div>
         </div>
-        <button id="btn-close-meteo-modal" class="text-slate-400 hover:text-white text-lg px-2">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button type="button" class="close-btn" onclick="cerrarModal('helpSpotModal')">✕</button>
       </div>
 
-      <p class="text-[0.7rem] text-slate-300 mb-3">
-        Estado meteorológico en tiempo real para la red principal de aeropuertos:
-      </p>
+      <div class="help-steps-list">
+        <div class="help-step-card">
+          <div class="help-step-num">1</div>
+          <div>
+            <div class="help-step-title">Pulsa "Añadir punto de spotting"</div>
+            <div class="help-step-desc">Toca el botón azul superior y acepta el aviso de seguridad y respeto al entorno.</div>
+          </div>
+        </div>
 
-      <div id="all-airports-meteo-container" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-        <div class="text-xs text-slate-400 text-center py-4"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Cargando datos de red...</div>
+        <div class="help-step-card">
+          <div class="help-step-num">2</div>
+          <div>
+            <div class="help-step-title">Marca el sitio exacto en el mapa</div>
+            <div class="help-step-desc">Toca sobre el mapa el lugar donde te colocas para hacer fotos (o usa el botón <strong>📡 GPS</strong> en el primer paso si estás allí mismo). Debe estar a más de 20 metros de otro punto ya creado.</div>
+          </div>
+        </div>
+
+        <div class="help-step-card">
+          <div class="help-step-num">3</div>
+          <div>
+            <div class="help-step-title">Rellena los datos campo por campo</div>
+            <div class="help-step-desc">Avanza con <strong>Siguiente</strong> por cada campo (tipo, nombre, aeropuerto, tu nombre, correo opcional, descripción y foto).</div>
+          </div>
+        </div>
+
+        <div class="help-step-card">
+          <div class="help-step-num">4</div>
+          <div>
+            <div class="help-step-title">Envía para moderación</div>
+            <div class="help-step-desc">En el último paso pulsa <strong>Enviar para moderación</strong>. Al aprobarse, aparecerá visible en el mapa.</div>
+          </div>
+        </div>
       </div>
 
-      <div class="mt-4 pt-2 border-t border-slate-800 flex justify-end">
-        <button id="btn-close-meteo-modal-footer" class="px-4 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 font-bold text-xs hover:bg-cyan-500/40">
+      <div class="action-row">
+        <button type="button" class="close-btn" style="flex:1;padding:8px;" onclick="cerrarModal('helpSpotModal')">
           Cerrar
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL NOTICIA COMPLETA (CARTEL DE NOTICIA AL TOCAR EL TITULAR) -->
-  <div id="modal-news-detail" class="modal-backdrop">
-    <div class="modal-card border-blue-400 shadow-blue-400/40 max-w-md text-left">
-      <div class="flex justify-between items-center mb-3 pb-2 border-b border-blue-500/30">
-        <div class="font-bold text-xs text-blue-400 flex items-center gap-2 uppercase tracking-wider">
-          <i class="fa-solid fa-newspaper text-cyan-400"></i> <span id="news-modal-source">Noticia de Aviación</span>
-        </div>
-        <button id="btn-close-news-modal" class="text-slate-400 hover:text-white text-lg px-2">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <h3 id="news-modal-title" class="text-base font-extrabold text-white leading-snug">
-          Cargando titular...
-        </h3>
-        
-        <div id="news-modal-body" class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-          Cargando contenido de la noticia...
-        </div>
-      </div>
-
-      <div class="mt-5 pt-3 border-t border-slate-800/80 flex justify-between items-center">
-        <a id="news-modal-link" href="noticias.html" class="text-[0.7rem] font-bold text-cyan-400 hover:underline flex items-center gap-1">
-          <span>Ir a sección Noticias</span> <i class="fa-solid fa-arrow-right text-[0.6rem]"></i>
-        </a>
-        <button id="btn-close-news-modal-footer" class="px-4 py-1.5 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/50 font-bold text-xs hover:bg-blue-500/40">
-          Cerrar Cartel
+        <button type="button" class="btn-submit" style="flex:2;" onclick="cerrarModal('helpSpotModal'); solicitarAdvertenciaAntesDeAnadir();">
+          📍 Empezar a añadir punto
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 1: PREGUNTA DE INACTIVIDAD -->
-  <div id="modal-prompt" class="modal-backdrop">
+  <!-- Modal 0: Advertencia de responsabilidad -->
+  <div id="responsibilityModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'responsibilityModal')">
     <div class="modal-card">
-      <div class="text-4xl text-cyan-400 mb-3"><i class="fa-solid fa-gamepad"></i></div>
-      <h3 class="text-lg font-extrabold text-white mb-2">¿Te apetece un reto Spotter?</h3>
-      <p class="text-xs text-slate-300 mb-6">Hemos notado inactividad. ¿Quieres poner a prueba tus conocimientos con el juego **Aero Neon**?</p>
-      
-      <div class="flex gap-3">
-        <button id="btn-decline-quiz" class="flex-1 py-2.5 rounded-xl border border-rose-500 text-rose-400 font-bold text-xs hover:bg-rose-500/20">
-          No, gracias
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">⚠️ Hazlo con responsabilidad</div>
+          <div class="modal-sub">Normativa, seguridad en entornos aeroportuarios y respeto al entorno</div>
+        </div>
+        <button type="button" class="close-btn" onclick="cerrarModal('responsibilityModal')">✕</button>
+      </div>
+
+      <div class="warning-box">
+        <strong>Añadir un punto de spotting ayuda a otros aficionados, pero implica actuar con cabeza y criterio:</strong>
+        <ul class="warning-list">
+          <li><strong>Seguridad y perímetros:</strong> Nunca recomiendes accesos restringidos, saltos de valla, zonas de obras, vías rápidas o puntos que pongan en riesgo tu integridad o la operativa aérea.</li>
+          <li><strong>Propiedad privada y convivencia:</strong> Respeta fincas privadas, caminos agrícolas cerrados, vecinos y zonas protegidas; no dejes basura ni bloquees accesos de vehículos o emergencias.</li>
+          <li><strong>Normativa y drones:</strong> Cumple las indicaciones de autoridades, seguridad aeroportuaria y normativa vigente (especialmente en zonas CTR/proximidades de aeropuertos).</li>
+          <li><strong>Revisión y moderación:</strong> Todo punto y foto enviados se revisan antes de publicarse; no se permiten puntos a menos de 20 metros de otro ya registrado.</li>
+        </ul>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="close-btn" style="flex:1;padding:8px;" onclick="cerrarModal('responsibilityModal')">
+          Cancelar
         </button>
-        <button id="btn-accept-quiz" class="flex-1 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-400/50 hover:bg-emerald-400">
-          ¡Jugar Aero Neon!
+        <button type="button" class="btn-submit" style="flex:2;" onclick="continuarTrasAdvertencia()">
+          Entendido, elegir lugar en el mapa
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: JUEGO AERO NEON -->
-  <div id="modal-game" class="modal-backdrop">
-    <div class="modal-card border-emerald-400 shadow-emerald-400/40">
-      
-      <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-700">
-        <div class="game-badge m-0">
-          <i class="fa-solid fa-plane-departure"></i> AERO NEON
+  <!-- Modal 1: Proponer punto (paso a paso, campo por campo) -->
+  <div id="formSpotModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'formSpotModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">📍 Proponer punto</div>
+          <div class="modal-sub">Se revisará en moderación · Mín. 20 m de otro punto</div>
         </div>
-        <div class="text-xs font-bold text-yellow-400 bg-yellow-400/10 border border-yellow-400/40 px-2 py-1 rounded-lg">
-          Puntos: <span id="game-score">0</span>
+        <button type="button" class="close-btn" onclick="cerrarModal('formSpotModal')">✕</button>
+      </div>
+
+      <div class="wizard-progress-wrap">
+        <div class="wizard-progress-meta">
+          <span id="wizardStepCounter">Paso 1 de 8</span>
+          <span id="wizardStepLabel">Coordenadas</span>
+        </div>
+        <div class="wizard-progress-track">
+          <div id="wizardProgressFill" class="wizard-progress-fill"></div>
         </div>
       </div>
 
-      <div id="quiz-box">
-        <div class="text-xs text-slate-400 mb-2 text-left" id="quiz-category">Categoría: Aviación General</div>
-        <h4 class="text-sm font-bold text-white text-left mb-4" id="quiz-question">Cargando pregunta...</h4>
-
-        <div id="quiz-options" class="mb-4"></div>
-
-        <div id="quiz-feedback" class="text-xs font-bold mb-3 min-h-[18px]"></div>
+      <!-- Paso 1: Coordenadas -->
+      <div class="wizard-step-panel active" data-step="0">
+        <label class="field-label">1. Ubicación en el mapa *</label>
+        <div class="wizard-step-hint">Confirma el punto tocando en el mapa o usando tu GPS actual.</div>
+        <div class="coord-row">
+          <span id="coordsDisplay">Coordenadas: toca el mapa o usa GPS</span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="small-btn" onclick="elegirEnMapa()">🗺️ En mapa</button>
+            <button type="button" class="small-btn" onclick="usarMiGPS()">📡 GPS</button>
+          </div>
+        </div>
       </div>
 
-      <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-        <span class="text-[0.68rem] text-slate-500">Spotters Spain Trivia</span>
-        <button id="btn-close-game" class="px-4 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 font-bold text-xs hover:bg-slate-700">
-          Cerrar Juego
+      <!-- Paso 2: Tipo de punto -->
+      <div class="wizard-step-panel" data-step="1">
+        <label for="spotTypeSelect" class="field-label">2. Tipo de punto *</label>
+        <div class="wizard-step-hint">Indica si es un punto para fotografiar aviones o un servicio de apoyo.</div>
+        <select id="spotTypeSelect" class="select">
+          <option value="spotting" selected>📸 Punto de spotting</option>
+          <option value="shade">🌳 Sombra</option>
+          <option value="water">💧 Agua</option>
+          <option value="buy">🛒 Compras / Bar / Tienda</option>
+          <option value="restroom">🚻 Baños</option>
+          <option value="parking">🅿️ Parking</option>
+        </select>
+      </div>
+
+      <!-- Paso 3: Nombre del punto -->
+      <div class="wizard-step-panel" data-step="2">
+        <label for="spotTitle" class="field-label">3. Nombre del punto *</label>
+        <div class="wizard-step-hint">Escribe un nombre corto y descriptivo para identificarlo rápido.</div>
+        <input id="spotTitle" type="text" class="input" maxlength="80" placeholder="Ej. Mirador Camí de València - Cabecera 24L" />
+      </div>
+
+      <!-- Paso 4: Aeropuerto / Zona -->
+      <div class="wizard-step-panel" data-step="3">
+        <label for="spotAirport" class="field-label">4. Aeropuerto / Zona</label>
+        <div class="wizard-step-hint">Selecciona el aeropuerto o zona más cercana al punto.</div>
+        <select id="spotAirport" class="select"></select>
+      </div>
+
+      <!-- Paso 5: Tu nombre -->
+      <div class="wizard-step-panel" data-step="4">
+        <label for="spotAuthorName" class="field-label">5. Tu nombre *</label>
+        <div class="wizard-step-hint">Cómo quieres aparecer como autor del punto.</div>
+        <input id="spotAuthorName" type="text" class="input" maxlength="40" placeholder="Tu nombre o alias spotter" />
+      </div>
+
+      <!-- Paso 6: Correo electrónico -->
+      <div class="wizard-step-panel" data-step="5">
+        <label for="spotAuthorEmail" class="field-label">6. Correo electrónico (opcional)</label>
+        <div class="wizard-step-hint">Solo si quieres que podamos contactarte respecto a tu propuesta.</div>
+        <input id="spotAuthorEmail" type="email" class="input" maxlength="80" placeholder="correo@ejemplo.com (no obligatorio)" />
+      </div>
+
+      <!-- Paso 7: Descripción -->
+      <div class="wizard-step-panel" data-step="6">
+        <label for="spotDesc" class="field-label">7. Descripción sobre el punto de spotting</label>
+        <div class="wizard-step-hint">Comparte detalles útiles: horario de luz, objetivo, acceso o visibilidad.</div>
+        <textarea id="spotDesc" class="textarea" maxlength="240" placeholder="Describe el punto de spotting: luz, objetivo recomendado, acceso o visibilidad..."></textarea>
+      </div>
+
+      <!-- Paso 8: Foto del punto -->
+      <div class="wizard-step-panel" data-step="7">
+        <label for="spotPhotoInput" class="field-label">8. Foto del punto (opcional)</label>
+        <div class="wizard-step-hint">Si adjuntas una foto, se comprimirá automáticamente antes de subirla.</div>
+        <input id="spotPhotoInput" type="file" accept="image/*" class="input" />
+      </div>
+
+      <!-- Navegación paso a paso -->
+      <div class="wizard-nav-row">
+        <button id="btnWizardPrev" type="button" class="wizard-prev-btn" onclick="pasoAnterior()">
+          ← Anterior
+        </button>
+        <button id="btnWizardNext" type="button" class="wizard-next-btn" onclick="pasoSiguiente()">
+          Siguiente →
+        </button>
+        <button id="btnGuardarSpot" type="button" class="btn-submit" style="display:none;" onclick="guardarSpot()">
+          Enviar para moderación
         </button>
       </div>
+    </div>
+  </div>
 
+  <!-- Modal 2: Detalle de punto público -->
+  <div id="spotDetailModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'spotDetailModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="detailTitle" class="modal-title">Punto de Spotting</div>
+          <div id="detailSub" class="modal-sub"></div>
+        </div>
+        <button type="button" class="close-btn" onclick="cerrarModal('spotDetailModal')">✕</button>
+      </div>
+
+      <img id="detailPhoto" class="spot-photo" style="display:none;" alt="Foto del punto de spotting" />
+
+      <div class="spot-meta-box">
+        <div id="detailDesc"></div>
+        <div id="detailAuthor" style="font-size:10.5px;color:#94a3b8;"></div>
+      </div>
+
+      <div class="action-row">
+        <a id="detailGmapsLink" href="#" target="_blank" rel="noopener noreferrer" class="gmaps-link">
+          🧭 Cómo llegar (Google Maps)
+        </a>
+      </div>
+
+      <div class="notes-section">
+        <div class="field-label">📝 Notas temporales (48h · pasan por moderación antes de publicarse)</div>
+        <div class="note-form-row">
+          <input id="noteAuthorInput" type="text" class="input note-author" maxlength="25" placeholder="Tu nombre" />
+          <input id="noteTextInput" type="text" class="input note-text" maxlength="140" placeholder="Ej. Buena luz en cabecera o cambio de pista..." />
+          <button type="button" class="small-btn" onclick="publicarNota48h()">Enviar</button>
+        </div>
+        <div id="notesList" style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2B: Detalle de recurso -->
+  <div id="serviceDetailModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'serviceDetailModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="serviceDetailTitle" class="modal-title">Recurso</div>
+          <div id="serviceDetailSub" class="modal-sub"></div>
+        </div>
+        <button type="button" class="close-btn" onclick="cerrarModal('serviceDetailModal')">✕</button>
+      </div>
+      <div class="spot-meta-box">
+        <div id="serviceDetailNotes"></div>
+      </div>
+      <div class="action-row">
+        <a id="serviceDetailGmapsLink" href="#" target="_blank" rel="noopener noreferrer" class="gmaps-link">
+          🧭 Ir hasta aquí (Google Maps)
+        </a>
+      </div>
     </div>
   </div>
 
   <script>
-    /* =========================================================
-        MOTOR DE CELEBRACIONES DE ESPAÑA Y CATALUÑA
-    ========================================================= */
-    function calculateEaster(year) {
-      const a = year % 19;
-      const b = Math.floor(year / 100);
-      const c = year % 100;
-      const d = Math.floor(b / 4);
-      const e = b % 4;
-      const f = Math.floor((b + 8) / 25);
-      const g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30;
-      const i = Math.floor(c / 4);
-      const k = c % 4;
-      const l = (32 + 2 * e + 2 * i - h - k) % 7;
-      const m = Math.floor((a + 11 * h + 22 * l) / 451);
-      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
-      const day = ((h + l - 7 * m + 114) % 31) + 1;
-      return { month, day };
-    }
+    const STORAGE_BUCKET = 'spotting-photos';
+    const MIN_DISTANCE_METERS = 20;
+    const WHATSAPP_SUPPORT_PHONE = '34600000000';
+    const WHATSAPP_SUPPORT_TEXT = 'Hola, necesito ayuda con los puntos de spotting en Spotters Spain.';
 
-    const ALL_HOLIDAYS = [
-      { id: 'christmas', name: '¡Feliz Navidad Spotter! 🎄', match: (m, d) => (m === 11 && d >= 15) || (m === 0 && d === 1) },
-      { id: 'kings', name: 'Noche y Día de Reyes Magos 👑', match: (m, d) => m === 0 && d >= 5 && d <= 6 },
-      { id: 'valentine', name: 'Día del Amor por la Aviación ❤️', match: (m, d) => m === 1 && d === 14 },
-      { id: 'santjordi', name: 'Diada de Sant Jordi 🌹📖', match: (m, d) => m === 3 && d === 23 },
-      { id: 'easter', name: 'Especial Semana Santa y Pascua 🕊️', match: (m, d) => {
-          const year = new Date().getFullYear();
-          const easter = calculateEaster(year);
-          const easterDate = new Date(year, easter.month, easter.day);
-          const currentDate = new Date(year, m, d);
-          const palmSunday = new Date(easterDate);
-          palmSunday.setDate(easterDate.getDate() - 7);
-          const easterMonday = new Date(easterDate);
-          easterMonday.setDate(easterDate.getDate() + 1);
-          return (currentDate >= palmSunday && currentDate <= easterMonday && !(m === 3 && d === 23));
-        }
-      },
-      { id: 'labor', name: 'Día Internacional del Trabajo 🛠️', match: (m, d) => m === 4 && d === 1 },
-      { id: 'sanjuan', name: 'Nit de Sant Joan & Solsticio 🔥', match: (m, d) => m === 5 && (d === 23 || d === 24) },
-      { id: 'diadacat', name: 'Diada Nacional de Catalunya 🟡🔴', match: (m, d) => m === 8 && d === 11 },
-      { id: 'merce', name: 'Festes de La Mercè (Barcelona) 🎆', match: (m, d) => m === 8 && d >= 22 && d <= 25 },
-      { id: 'spain', name: 'Fiesta Nacional de España 🇪🇸', match: (m, d) => m === 9 && d === 12 },
-      { id: 'halloween', name: 'Especial Todos los Santos / Castanyada 🎃', match: (m, d) => (m === 9 && d === 31) || (m === 10 && d === 1) },
-      { id: 'constitution', name: 'Día de la Constitución Española 🇪🇸', match: (m, d) => m === 11 && (d === 6 || d === 8) }
-    ];
+    (function configurarSoporteWhatsApp() {
+      const btn = document.getElementById('whatsappSupportBtn');
+      if (!btn) return;
+      const cleanPhone = String(WHATSAPP_SUPPORT_PHONE || '').replace(/\D/g, '');
+      const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(WHATSAPP_SUPPORT_TEXT)}`;
+      btn.href = url;
+    })();
 
-    let activeEffectAnimation = null;
+    mapboxgl.accessToken = 'pk.eyJ1IjoibnJvc2FyaW8yMDE1IiwiYSI6ImNtd2R3dnR5dDBiOXcyenNiMmR4Y3R1MTQifQ.rKbH-3OuuxR44LfLjLxZAw';
+    const SUPABASE_URL = 'https://oxqgceyugjahicnqgtsq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_lgtVKnJK13fqwR2xIazsiA_nXRcwO_T';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function applyAutomaticHolidayTheme() {
-      const today = new Date();
-      const month = today.getMonth();
-      const day = today.getDate();
-
-      const activeHoliday = ALL_HOLIDAYS.find(h => h.match(month, day));
-
-      document.body.className = '';
-      const badge = document.getElementById('holiday-badge');
-      const titleSpan = document.getElementById('holiday-title');
-
-      if (activeHoliday) {
-        document.body.classList.add(`theme-${activeHoliday.id}`);
-        badge.style.display = 'inline-flex';
-        titleSpan.textContent = activeHoliday.name;
-        
-        if (activeHoliday.id === 'christmas') {
-          startSnowEffect();
-        } else {
-          stopEffectCanvas();
-        }
-      } else {
-        badge.style.display = 'none';
-        stopEffectCanvas();
-      }
-    }
-
-    function startSnowEffect() {
-      const canvas = document.getElementById('holiday-canvas');
-      const ctx = canvas.getContext('2d');
-      let width = canvas.width = window.innerWidth;
-      let height = canvas.height = window.innerHeight;
-
-      const flakes = Array.from({ length: 45 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 3 + 1,
-        d: Math.random() + 0.5
-      }));
-
-      function draw() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.beginPath();
-        for (let f of flakes) {
-          ctx.moveTo(f.x, f.y);
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
-        }
-        ctx.fill();
-
-        for (let f of flakes) {
-          f.y += f.d * f.d + 0.8;
-          f.x += Math.sin(f.y * 0.02);
-          if (f.y > height) {
-            f.y = -10;
-            f.x = Math.random() * width;
-          }
-        }
-        activeEffectAnimation = requestAnimationFrame(draw);
-      }
-
-      if (activeEffectAnimation) cancelAnimationFrame(activeEffectAnimation);
-      draw();
-    }
-
-    function stopEffectCanvas() {
-      if (activeEffectAnimation) cancelAnimationFrame(activeEffectAnimation);
-      const canvas = document.getElementById('holiday-canvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    applyAutomaticHolidayTheme();
-
-    /* =========================================================
-        MOTOR ULTRA REALISTA: SOL Y LUNA ÓRBITA DINÁMICA
-    ========================================================= */
-    function updateMeteoSunMoon() {
-      const astro = document.getElementById('astro-body');
-      const skyBg = document.getElementById('meteo-sky-bg');
-      const meteoBox = document.getElementById('meteo-section');
-      
-      if (!astro || !skyBg || !meteoBox) return;
-
-      const now = new Date();
-      const hours = now.getHours() + now.getMinutes() / 60;
-
-      const isDay = hours >= 6 && hours < 18;
-      
-      let progress = 0;
-      if (isDay) {
-        progress = (hours - 6) / 12;
-        astro.className = 'astro-body sun';
-        skyBg.className = 'meteo-sky-bg day-sky';
-      } else {
-        const nightHours = hours >= 18 ? hours - 18 : hours + 6;
-        progress = nightHours / 12;
-        astro.className = 'astro-body moon';
-        skyBg.className = 'meteo-sky-bg night-sky';
-      }
-
-      const boxWidth = meteoBox.clientWidth || 340;
-      const boxHeight = meteoBox.clientHeight || 200;
-
-      const paddingX = 28;
-      const posX = paddingX + progress * (boxWidth - (paddingX * 2));
-
-      const arcHeight = boxHeight * 0.52; 
-      const baseY = boxHeight - 22; 
-      const posY = baseY - Math.sin(progress * Math.PI) * arcHeight;
-
-      astro.style.left = `${posX}px`;
-      astro.style.top = `${posY}px`;
-    }
-
-    updateMeteoSunMoon();
-    setInterval(updateMeteoSunMoon, 30000);
-    window.addEventListener('resize', updateMeteoSunMoon);
-
-    /* =========================================================
-        2. METEOROLOGÍA & TIPS SPOTTER EN TIEMPO REAL
-    ========================================================= */
-    const AIRPORTS = {
-      LEBL: { name: "Barcelona", lat: 41.297, lon: 2.078 },
-      LEMD: { name: "Madrid", lat: 40.472, lon: -3.561 },
-      LEPA: { name: "Palma", lat: 39.551, lon: 2.738 },
-      LEMG: { name: "Málaga", lat: 36.674, lon: -4.499 },
-      LEZL: { name: "Sevilla", lat: 37.418, lon: -5.893 }
+    const TIPOS_PUNTO = {
+      spotting: { icon: '📸', label: 'Punto de spotting' },
+      shade:    { icon: '🌳', label: 'Sombra' },
+      water:    { icon: '💧', label: 'Agua' },
+      buy:      { icon: '🛒', label: 'Compras / Bar / Tienda' },
+      restroom: { icon: '🚻', label: 'Baños' },
+      parking:  { icon: '🅿️', label: 'Parking' }
     };
 
-    async function loadMeteoData(code) {
-      const apt = AIRPORTS[code];
-      if (!apt) return;
+    const TIPOS_RECURSO = {
+      shade:    { icon: '🌳', label: 'Sombra' },
+      water:    { icon: '💧', label: 'Agua' },
+      buy:      { icon: '🛒', label: 'Compras / Bar' },
+      restroom: { icon: '🚻', label: 'Baños' },
+      parking:  { icon: '🅿️', label: 'Parking' }
+    };
 
-      const tipsList = document.getElementById('spotter-tips-list');
-      tipsList.innerHTML = '<div class="spotter-tip-item"><i class="fa-solid fa-spinner fa-spin"></i> Consultando satélite y METAR...</div>';
-
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${apt.lat}&longitude=${apt.lon}&current=temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,wind_gusts_10m,precipitation,weather_code,visibility&wind_speed_unit=kn`;
-        
-        const res = await fetch(url, { cache: 'no-store' });
-        const data = await res.json();
-        const current = data.current;
-
-        const temp = Math.round(current.temperature_2m);
-        const wind = Math.round(current.wind_speed_10m);
-        const gusts = Math.round(current.wind_gusts_10m || wind);
-        const vis = current.visibility ? (current.visibility / 1000).toFixed(1) : 10;
-        const cloud = current.cloud_cover;
-        const precip = current.precipitation || 0;
-        const wCode = current.weather_code;
-
-        document.getElementById('m-temp').textContent = `${temp}°C`;
-        document.getElementById('m-wind').textContent = `${wind} kt`;
-        document.getElementById('m-vis').textContent = `${vis} km`;
-        document.getElementById('m-cloud').textContent = `${cloud}%`;
-
-        generateSingleSpotterTip(temp, wind, gusts, parseFloat(vis), cloud, precip, wCode);
-
-      } catch (e) {
-        document.getElementById('m-temp').textContent = `--°C`;
-        document.getElementById('m-wind').textContent = `-- kt`;
-        document.getElementById('m-vis').textContent = `-- km`;
-        document.getElementById('m-cloud').textContent = `--%`;
-        tipsList.innerHTML = '<div class="spotter-tip-item text-rose-400"><i class="fa-solid fa-wifi"></i> Sin conexión a Internet. Datos en tiempo real no disponibles.</div>';
-      }
-    }
-
-    /* CARGAR TODOS LOS AEROPUERTOS PARA EL CARTEL */
-    async function loadAllAirportsMeteo() {
-      const container = document.getElementById('all-airports-meteo-container');
-      container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Actualizando red de aeropuertos...</div>';
-
-      const keys = Object.keys(AIRPORTS);
-      let html = '';
-
-      for (const code of keys) {
-        const apt = AIRPORTS[code];
-        try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${apt.lat}&longitude=${apt.lon}&current=temperature_2m,cloud_cover,wind_speed_10m,visibility&wind_speed_unit=kn`;
-          const res = await fetch(url, { cache: 'no-store' });
-          const data = await res.json();
-          const current = data.current;
-
-          const temp = Math.round(current.temperature_2m);
-          const wind = Math.round(current.wind_speed_10m);
-          const vis = current.visibility ? (current.visibility / 1000).toFixed(1) : 10;
-          const cloud = current.cloud_cover;
-
-          html += `
-            <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5 flex justify-between items-center backdrop-blur-sm">
-              <div>
-                <div class="text-xs font-bold text-cyan-400">${apt.name} <span class="text-[0.65rem] text-slate-400">(${code})</span></div>
-                <div class="text-[0.68rem] text-slate-300 mt-0.5 flex gap-3">
-                  <span><i class="fa-solid fa-temperature-half text-orange-400 mr-1"></i>${temp}°C</span>
-                  <span><i class="fa-solid fa-wind text-cyan-400 mr-1"></i>${wind} kt</span>
-                </div>
-              </div>
-              <div class="text-right text-[0.68rem] text-slate-300">
-                <div><i class="fa-solid fa-eye text-blue-400 mr-1"></i>${vis} km</div>
-                <div><i class="fa-solid fa-cloud text-sky-300 mr-1"></i>${cloud}% nubes</div>
-              </div>
-            </div>
-          `;
-        } catch (e) {
-          html += `
-            <div class="bg-slate-900/80 border border-rose-900/50 rounded-xl p-2 flex justify-between items-center text-xs text-rose-400">
-              <span>${apt.name} (${code})</span>
-              <span>Error de conexión</span>
-            </div>
-          `;
-        }
-      }
-
-      container.innerHTML = html;
-    }
-
-    function generateSingleSpotterTip(temp, wind, gusts, vis, cloud, precip, wCode) {
-      const tips = [];
-
-      if (precip > 0.1 || wCode >= 51) {
-        tips.push("<strong>Pista Mojada / Lluvia:</strong> Captura el efecto spray en las ruedas al frenar y reflejos en el asfalto. Cierra diafragma a f/5.6 y protege la cámara.");
-      }
-
-      if (temp >= 25) {
-        tips.push(`<strong>Calor elevado (${temp}°C):</strong> Posible distorsión térmica (Heat Haze) sobre la pista. Usa focales cortas o toma la foto en el punto de contacto más cercano.`);
-      } else if (temp <= 8) {
-        tips.push(`<strong>Ambiente Frío (${temp}°C):</strong> El aire denso favorece nitidez alta. Vigila la condensación en las lentes al salir del vehículo.`);
-      }
-
-      if (vis < 5) {
-        tips.push(`<strong>Baja Visibilidad (${vis} km):</strong> Ambiente de niebla/bruma. Usa la luz de aterrizaje de los aviones como punto focal y contrasta en postproducción.`);
-      }
-
-      if (gusts > 20 || wind > 15) {
-        tips.push(`<strong>Viento Cruzado / Rachas (${gusts} kt):</strong> Correcciones de deriva dinámicas al aterrizar. Dispara rápido (1/1000s o superior).`);
-      } else {
-        tips.push("<strong>Viento Calmo:</strong> Condiciones idóneas para practicar barridos (Panning) en carrera de despegue (1/40s a 1/80s).");
-      }
-
-      if (cloud > 75) {
-        tips.push("<strong>Cielo Cubierto:</strong> Luz difusa sin sombras duras en el vientre del avión. Sube el ISO a 400-800.");
-      } else if (cloud <= 25) {
-        tips.push("<strong>Sol Directo:</strong> Posiciónate con el sol a la espalda para evitar contraluces intensos en el fuselaje.");
-      }
-
-      if (tips.length === 0) {
-        tips.push("<strong>Condiciones Estables:</strong> Buen momento para fotos de aproximación y detalle de libreas.");
-      }
-
-      const selectedTip = tips[0];
-      const container = document.getElementById('spotter-tips-list');
-      container.innerHTML = `<div class="spotter-tip-item"><i class="fa-solid fa-angle-right"></i> <span>${selectedTip}</span></div>`;
-    }
-
-    document.getElementById('airport-select').addEventListener('change', (e) => {
-      loadMeteoData(e.target.value);
-    });
-
-    /* EVENTOS PARA ABRIR Y CERRAR EL CARTEL DE METEOROLOGÍA RED COMPLETA */
-    document.getElementById('live-refresh-btn').addEventListener('click', () => {
-      document.getElementById('modal-meteo-all').classList.add('active');
-      loadAllAirportsMeteo();
-    });
-
-    document.getElementById('btn-close-meteo-modal').addEventListener('click', () => {
-      document.getElementById('modal-meteo-all').classList.remove('active');
-    });
-
-    document.getElementById('btn-close-meteo-modal-footer').addEventListener('click', () => {
-      document.getElementById('modal-meteo-all').classList.remove('active');
-    });
-
-    loadMeteoData('LEBL');
-
-    setInterval(() => {
-      const currentAirport = document.getElementById('airport-select').value;
-      loadMeteoData(currentAirport);
-    }, 10 * 60 * 1000);
-
-    /* =========================================================
-        MOTOR DE TITULARES EN CASTELLANO Y MODAL INTERACTIVO
-    ========================================================= */
-    const RSS_NEWS_API = "https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fnews.google.com%2Frss%2Fsearch%3Fq%3Daviacion%2Baerolineas%2Baeropuerto%26hl%3Des%26gl%3DES%26ceid%3DES%3Aes";
-    
-    let aviationNewsData = [
-      {
-        title: "Airbus y Boeing aumentan sus entregas de aviones comerciales.",
-        source: "Aviación Comercial",
-        description: "Las dos principales fabricantes aeronáuticas mundiales incrementan su cadencia mensual de producción para responder a la gran demanda de flotas eficientes por parte de las aerolíneas europeas e internacionales."
-      },
-      {
-        title: "AENA supera récords de tráfico de pasajeros en aeropuertos de España.",
-        source: "Red Aeroportuaria",
-        description: "Los aeropuertos de la red AENA registran cifras históricas de operaciones y movimiento de pasajeros, destacando la fuerte recuperación en Barcelona-El Prat, Madrid-Barajas y la red de las islas Baleares."
-      },
-      {
-        title: "Lanzan nuevas rutas transatlánticas entre Europa y Latinoamérica.",
-        source: "Rutas & Conectividad",
-        description: "Varias compañías aéreas anuncian nuevas frecuencias de largo radio para la temporada, conectando aeropuertos clave en España con destinos estratégicos en América del Sur y del Norte."
-      },
-      {
-        title: "El combustible sostenible de aviación (SAF) acelera su expansión mundial.",
-        source: "Sostenibilidad Aeronáutica",
-        description: "Nuevas directivas e incentivos comunitarios impulsan el uso generalizado del SAF en los vuelos comerciales, reduciendo significativamente las emisiones netas de carbono en las fases de crucero."
-      },
-      {
-        title: "Nuevas tecnologías de radar mejoran el control de tráfico aéreo.",
-        source: "Navegación Aérea",
-        description: "Sistemas avanzados de navegación e inteligencia en torres de control permiten optimizar las trayectorias de aproximación, reduciendo las esperas en el aire y ahorrando combustible."
-      }
+    const AEROPUERTOS_ESPANA = [
+      { code: 'LEMD', label: 'Madrid-Barajas (LEMD / MAD)', center: [-3.5676, 40.4983], zoom: 12.0 },
+      { code: 'LEBL', label: 'Barcelona-El Prat (LEBL / BCN)', center: [2.0785, 41.2974], zoom: 12.2 },
+      { code: 'LEPA', label: 'Palma de Mallorca (LEPA / PMI)', center: [2.7388, 39.5517], zoom: 12.2 },
+      { code: 'LEMG', label: 'Málaga-Costa del Sol (LEMG / AGP)', center: [-4.4991, 36.6749], zoom: 12.2 },
+      { code: 'LEAL', label: 'Alicante-Elche (LEAL / ALC)', center: [-0.5582, 38.2822], zoom: 12.2 },
+      { code: 'GCTS', label: 'Tenerife Sur (GCTS / TFS)', center: [-16.5725, 28.0445], zoom: 12.2 },
+      { code: 'LEIB', label: 'Ibiza (LEIB / IBZ)', center: [1.3731, 38.8729], zoom: 12.3 },
+      { code: 'GCRR', label: 'Lanzarote (GCRR / ACE)', center: [-13.6052, 28.9455], zoom: 12.3 },
+      { code: 'LEZL', label: 'Sevilla (LEZL / SVQ)', center: [-5.8931, 37.4180], zoom: 12.2 },
+      { code: 'LEBB', label: 'Bilbao (LEBB / BIO)', center: [-2.9106, 43.3011], zoom: 12.2 },
+      { code: 'GCXO', label: 'Tenerife Norte (GCXO / TFN)', center: [-16.3415, 28.4827], zoom: 12.3 },
+      { code: 'GCFV', label: 'Fuerteventura (GCFV / FUE)', center: [-13.8638, 28.4527], zoom: 12.3 },
+      { code: 'GCLP', label: 'Gran Canaria (GCLP / LPA)', center: [-15.3866, 27.9319], zoom: 12.2 },
+      { code: 'LEMH', label: 'Menorca (LEMH / MAH)', center: [4.2186, 39.8626], zoom: 12.3 },
+      { code: 'LEST', label: 'Santiago-Rosalía de Castro (LEST / SCQ)', center: [-8.4151, 42.8963], zoom: 12.2 },
+      { code: 'LEVC', label: 'Valencia (LEVC / VLC)', center: [-0.4816, 39.4893], zoom: 12.2 },
+      { code: 'LEAS', label: 'Asturias (LEAS / OVD)', center: [-6.0346, 43.5636], zoom: 12.2 },
+      { code: 'LEGE', label: 'Girona-Costa Brava (LEGE / GRO)', center: [2.7605, 41.9010], zoom: 12.2 },
+      { code: 'GCLA', label: 'La Palma (GCLA / SPC)', center: [-17.7556, 28.6265], zoom: 12.3 },
+      { code: 'LECO', label: 'A Coruña (LECO / LCG)', center: [-8.3772, 43.3021], zoom: 12.3 },
+      { code: 'LEXJ', label: 'Santander (LEXJ / SDR)', center: [-3.8200, 43.4271], zoom: 12.3 },
+      { code: 'LERS', label: 'Reus (LERS / REU)', center: [1.1672, 41.1474], zoom: 12.3 },
+      { code: 'LEGR', label: 'Granada-Jaén (LEGR / GRX)', center: [-3.7774, 37.1887], zoom: 12.3 },
+      { code: 'LEMI', label: 'Región de Murcia (LEMI / RMU)', center: [-1.1257, 37.8030], zoom: 12.3 },
+      { code: 'LEAM', label: 'Almería (LEAM / LEI)', center: [-2.3701, 36.8439], zoom: 12.3 },
+      { code: 'LEJR', label: 'Jerez (LEJR / XRY)', center: [-6.0601, 36.7446], zoom: 12.3 },
+      { code: 'LESO', label: 'San Sebastián (LESO / EAS)', center: [-1.7906, 43.3565], zoom: 12.4 },
+      { code: 'GEML', label: 'Melilla (GEML / MLN)', center: [-2.9563, 35.2798], zoom: 12.5 },
+      { code: 'GCHI', label: 'El Hierro (GCHI / VDE)', center: [-17.8871, 27.8148], zoom: 12.5 },
+      { code: 'LEPP', label: 'Pamplona (LEPP / PNA)', center: [-1.6463, 42.7700], zoom: 12.4 },
+      { code: 'GCGM', label: 'La Gomera (GCGM / GMZ)', center: [-17.2146, 28.0296], zoom: 12.5 },
+      { code: 'LEBZ', label: 'Badajoz (LEBZ / BJZ)', center: [-6.8213, 38.8913], zoom: 12.3 },
+      { code: 'LELN', label: 'León (LELN / LEN)', center: [-5.6556, 42.5890], zoom: 12.3 },
+      { code: 'LERJ', label: 'Logroño-Agoncillo (LERJ / RJL)', center: [-2.3165, 42.4581], zoom: 12.4 },
+      { code: 'LESB', label: 'Son Bonet (LESB / SBO)', center: [2.7028, 39.6011], zoom: 12.5 },
+      { code: 'LELL', label: 'Sabadell (LELL / QSA)', center: [2.1050, 41.5209], zoom: 12.5 },
+      { code: 'LEBA', label: 'Córdoba (LEBA / ODB)', center: [-4.8466, 37.8420], zoom: 12.4 },
+      { code: 'LEBG', label: 'Burgos (LEBG / RGS)', center: [-3.6208, 42.3576], zoom: 12.4 },
+      { code: 'LEHC', label: 'Huesca-Pirineos (LEHC / HSK)', center: [-0.3233, 42.0808], zoom: 12.4 },
+      { code: 'LECU', label: 'Madrid-Cuatro Vientos (LECU / MCV)', center: [-3.7850, 40.3707], zoom: 12.5 },
+      { code: 'LECH', label: 'Castellón (LECH / CDT)', center: [0.0695, 40.2071], zoom: 12.3 },
+      { code: 'LEDA', label: 'Lleida-Alguaire (LEDA / ILD)', center: [0.5359, 41.7282], zoom: 12.3 },
+      { code: 'LESA', label: 'Salamanca (LESA / SLM)', center: [-5.5020, 40.9520], zoom: 12.3 },
+      { code: 'LEAB', label: 'Albacete (LEAB / ABC)', center: [-1.8635, 38.9485], zoom: 12.3 },
+      { code: 'LEVD', label: 'Valladolid (LEVD / VLL)', center: [-4.8519, 41.7061], zoom: 12.3 },
+      { code: 'LEVX', label: 'Vigo (LEVX / VGO)', center: [-8.6268, 42.2318], zoom: 12.3 },
+      { code: 'LEVT', label: 'Vitoria (LEVT / VIT)', center: [-2.7245, 42.8828], zoom: 12.3 },
+      { code: 'LEZG', label: 'Zaragoza (LEZG / ZAZ)', center: [-1.0415, 41.6661], zoom: 12.2 },
+      { code: 'LESU', label: 'Andorra-La Seu d\'Urgell (LESU / LEU)', center: [1.4092, 42.3386], zoom: 12.4 },
+      { code: 'LERL', label: 'Ciudad Real (LERL / CQM)', center: [-3.9701, 38.8567], zoom: 12.3 },
+      { code: 'LELC', label: 'Murcia-San Javier (LELC / MJV)', center: [-0.8124, 37.7750], zoom: 12.4 },
+      { code: 'OTHER', label: 'Otra zona / Aeródromo / Helipuerto', center: [-3.7038, 40.4168], zoom: 6.5 }
     ];
 
-    let headlineIndex = 0;
-    let rotationInterval = null;
+    const AEROPUERTOS_CENTROS = {
+      ALL: { center: [-3.7038, 40.4168], zoom: 5.3 }
+    };
+    AEROPUERTOS_ESPANA.forEach(a => {
+      AEROPUERTOS_CENTROS[a.code] = { center: a.center, zoom: a.zoom };
+    });
 
-    function initHeadlinesInstant() {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const cachedDate = localStorage.getItem('spotter_news_date');
-      const cachedData = localStorage.getItem('spotter_news_headlines_obj');
+    function poblarSelectoresAeropuertos() {
+      const filterEl = document.getElementById('airportFilter');
+      const formEl = document.getElementById('spotAirport');
 
-      if (cachedData) {
+      filterEl.innerHTML = '<option value="ALL" selected>🌍 Toda España</option>';
+      formEl.innerHTML = '';
+
+      AEROPUERTOS_ESPANA.forEach(a => {
+        const optFilter = document.createElement('option');
+        optFilter.value = a.code;
+        optFilter.textContent = a.label;
+        filterEl.appendChild(optFilter);
+
+        const optForm = document.createElement('option');
+        optForm.value = a.code;
+        optForm.textContent = a.label;
+        if (a.code === 'LEBL') optForm.selected = true;
+        formEl.appendChild(optForm);
+      });
+    }
+    poblarSelectoresAeropuertos();
+
+    const map = new mapboxgl.Map({
+      container: 'map',
+      style: 'mapbox://styles/mapbox/outdoors-v12',
+      center: AEROPUERTOS_CENTROS.ALL.center,
+      zoom: AEROPUERTOS_CENTROS.ALL.zoom,
+      pitch: 0,
+      bearing: 0
+    });
+
+    function aplicarToqueCartoonALasCapas() {
+      if (!map || !map.getStyle || !map.getStyle().layers) return;
+      map.getStyle().layers.forEach(layer => {
         try {
-          const parsed = JSON.parse(cachedData);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            aviationNewsData = parsed;
+          if (layer.type === 'fill' && layer.id.includes('water')) {
+            map.setPaintProperty(layer.id, 'fill-color', '#38bdf8');
+          } else if (layer.type === 'fill' && (layer.id.includes('landuse') || layer.id.includes('park') || layer.id.includes('pitch'))) {
+            map.setPaintProperty(layer.id, 'fill-opacity', 0.85);
+          } else if (layer.type === 'line' && (layer.id.includes('road') || layer.id.includes('street'))) {
+            map.setPaintProperty(layer.id, 'line-opacity', 0.92);
           }
-        } catch (e) {}
-      }
-
-      const container = document.getElementById('headline-text-container');
-      if (container) {
-        container.innerHTML = `<div class="headline-single-item active">${aviationNewsData[0].title}</div>`;
-      }
-
-      if (cachedDate !== todayStr) {
-        fetchAviationHeadlinesBackground(todayStr);
-      }
-
-      startHeadlineRotation();
-    }
-
-    async function fetchAviationHeadlinesBackground(todayStr) {
-      try {
-        const res = await fetch(RSS_NEWS_API);
-        const data = await res.json();
-        if (data && data.items && data.items.length > 0) {
-          const fetchedNews = data.items.slice(0, 8).map(item => {
-            const parts = item.title.split(' - ');
-            const cleanTitle = parts[0];
-            const src = parts.length > 1 ? parts[1] : "Última Hora Spotters";
-            let desc = item.description || item.content || "Sin descripción adicional disponible.";
-            desc = desc.replace(/<[^>]*>?/gm, '');
-            return {
-              title: cleanTitle,
-              source: src,
-              description: desc
-            };
-          });
-
-          if (fetchedNews.length > 0) {
-            aviationNewsData = fetchedNews;
-            localStorage.setItem('spotter_news_date', todayStr);
-            localStorage.setItem('spotter_news_headlines_obj', JSON.stringify(aviationNewsData));
-          }
-        }
-      } catch (err) {}
-    }
-
-    function startHeadlineRotation() {
-      if (rotationInterval) clearInterval(rotationInterval);
-      const container = document.getElementById('headline-text-container');
-      if (!container) return;
-
-      rotationInterval = setInterval(() => {
-        const currentItem = container.querySelector('.headline-single-item.active');
-        headlineIndex = (headlineIndex + 1) % aviationNewsData.length;
-
-        const nextItem = document.createElement('div');
-        nextItem.className = 'headline-single-item';
-        nextItem.textContent = aviationNewsData[headlineIndex].title;
-        container.appendChild(nextItem);
-
-        if (currentItem) {
-          currentItem.classList.remove('active');
-          currentItem.classList.add('exit');
-          setTimeout(() => currentItem.remove(), 500);
-        }
-
-        setTimeout(() => {
-          nextItem.classList.add('active');
-        }, 50);
-
-      }, 5000);
-    }
-
-    /* ABRIR Y CERRAR CARTEL DE LA NOTICIA AL HACER CLIC EN EL TITULAR */
-    function openNewsModal() {
-      const currentNews = aviationNewsData[headlineIndex] || aviationNewsData[0];
-      
-      document.getElementById('news-modal-source').textContent = currentNews.source || "Titular de Aviación";
-      document.getElementById('news-modal-title').textContent = currentNews.title;
-      document.getElementById('news-modal-body').textContent = currentNews.description || "Toca en la sección noticias para ver más cobertura detallada.";
-      
-      document.getElementById('modal-news-detail').classList.add('active');
-    }
-
-    document.getElementById('btn-open-news-modal').addEventListener('click', openNewsModal);
-
-    document.getElementById('btn-close-news-modal').addEventListener('click', () => {
-      document.getElementById('modal-news-detail').classList.remove('active');
-    });
-
-    document.getElementById('btn-close-news-modal-footer').addEventListener('click', () => {
-      document.getElementById('modal-news-detail').classList.remove('active');
-    });
-
-    initHeadlinesInstant();
-
-    /* =========================================================
-        3. DETECTOR DE INACTIVIDAD (30 SEGUNDOS)
-    ========================================================= */
-    let idleTimer = null;
-    let quizDeclinedOrFinished = false;
-
-    function resetIdleTimer() {
-      if (quizDeclinedOrFinished) return;
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        showInactivityPrompt();
-      }, 30000);
-    }
-
-    function showInactivityPrompt() {
-      if (quizDeclinedOrFinished) return;
-      document.getElementById('modal-prompt').classList.add('active');
-    }
-
-    ['mousemove', 'mousedown', 'touchstart', 'scroll', 'keydown'].forEach(evt => {
-      window.addEventListener(evt, resetIdleTimer, { passive: true });
-    });
-
-    resetIdleTimer();
-
-    document.getElementById('btn-decline-quiz').addEventListener('click', () => {
-      document.getElementById('modal-prompt').classList.remove('active');
-      quizDeclinedOrFinished = true;
-    });
-
-    document.getElementById('btn-accept-quiz').addEventListener('click', () => {
-      document.getElementById('modal-prompt').classList.remove('active');
-      startAeroNeonGame();
-    });
-
-    /* =========================================================
-        4. JUEGO TRIVIA: AERO NEON
-    ========================================================= */
-    const TRIVIA_QUESTIONS = [
-      {
-        category: "Fotografía Spotter",
-        q: "¿Qué velocidad de obturación es más recomendable para congelar la hélice de un avión turbohélice mostrando efecto de movimiento?",
-        options: ["1/4000s", "1/125s", "1/10s", "1/8000s"],
-        correct: 1
-      },
-      {
-        category: "Aviación Comercial",
-        q: "¿Cuál es el código ICAO del aeropuerto de Barcelona-El Prat?",
-        options: ["BCN", "LEBL", "LEMD", "LEPA"],
-        correct: 1
-      },
-      {
-        category: "Técnica de Fotografía",
-        q: "Para realizar una foto estilo 'Panning' o barrido a un avión en carrera de despegue, se recomienda:",
-        options: ["Usar la máxima velocidad posible (1/4000s)", "Mover la cámara siguiendo el avión a velocidad lenta (1/30s - 1/60s)", "Usar ISO 6400", "Desactivar el enfoque automático"],
-        correct: 1
-      },
-      {
-        category: "Aeronavegación",
-        q: "¿Qué significan las siglas 'ATC' en aviación?",
-        options: ["Air Traffic Control", "Aircraft Total Clearance", "Aero Tactical Center", "Air Transport Cabin"],
-        correct: 0
-      },
-      {
-        category: "Aeronaves",
-        q: "¿Qué avión de pasajeros comercial cuenta con dos cubiertas completas de pasajeros (doble piso)?",
-        options: ["Boeing 777X", "Airbus A350-1000", "Airbus A380", "Boeing 747-400"],
-        correct: 2
-      },
-      {
-        category: "Fotografía Spotter",
-        q: "¿Qué efecto óptico negativo causa el aire caliente de las pistas en días de alta temperatura?",
-        options: ["Aberración cromática", "Heat Haze / Calima térmica", "Viñetado", "Bokeh"],
-        correct: 1
-      },
-      {
-        category: "Identificación de Pista",
-        q: "Si una pista está orientada hacia el Sur magnético (180°), ¿qué número llevará grabado en su cabecera?",
-        options: ["09", "36", "18", "27"],
-        correct: 2
-      }
-    ];
-
-    let gameScore = 0;
-    let currentQIndex = 0;
-    let shuffledQuestions = [];
-
-    function startAeroNeonGame() {
-      document.getElementById('modal-game').classList.add('active');
-      shuffledQuestions = [...TRIVIA_QUESTIONS].sort(() => Math.random() - 0.5);
-      currentQIndex = 0;
-      gameScore = 0;
-      document.getElementById('game-score').textContent = gameScore;
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      if (currentQIndex >= shuffledQuestions.length) {
-        shuffledQuestions = [...TRIVIA_QUESTIONS].sort(() => Math.random() - 0.5);
-        currentQIndex = 0;
-      }
-
-      const q = shuffledQuestions[currentQIndex];
-      document.getElementById('quiz-category').textContent = `Categoría: ${q.category}`;
-      document.getElementById('quiz-question').textContent = q.q;
-      document.getElementById('quiz-feedback').textContent = '';
-
-      const optionsBox = document.getElementById('quiz-options');
-      optionsBox.innerHTML = '';
-
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'quiz-option-btn';
-        btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle"></i>`;
-        btn.onclick = () => checkAnswer(idx, q.correct, btn);
-        optionsBox.appendChild(btn);
+        } catch (_) {}
       });
     }
 
-    function checkAnswer(selected, correct, btn) {
-      const allBtns = document.querySelectorAll('.quiz-option-btn');
-      allBtns.forEach(b => b.style.pointerEvents = 'none');
+    map.on('style.load', aplicarToqueCartoonALasCapas);
 
-      const feedback = document.getElementById('quiz-feedback');
+    let knownSpots = [];
+    let approvedSpots = [];
+    let allServices = [];
+    let spotMarkers = [];
+    let serviceMarkers = [];
+    let selectedCoords = null;
+    let isPickingSpot = false;
+    let activeSpotDetail = null;
 
-      if (selected === correct) {
-        btn.classList.add('correct');
-        btn.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
-        gameScore += 100;
-        document.getElementById('game-score').textContent = gameScore;
-        feedback.className = 'text-xs font-bold mb-3 text-emerald-400';
-        feedback.textContent = '¡Correcto! +100 puntos neón';
-      } else {
-        btn.classList.add('wrong');
-        btn.querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-500';
-        allBtns[correct].classList.add('correct');
-        feedback.className = 'text-xs font-bold mb-3 text-rose-400';
-        feedback.textContent = 'Respuesta incorrecta.';
-      }
+    /* Estado del asistente paso a paso */
+    const WIZARD_STEPS = [
+      { label: 'Ubicación' },
+      { label: 'Tipo de punto' },
+      { label: 'Nombre' },
+      { label: 'Aeropuerto' },
+      { label: 'Tu nombre' },
+      { label: 'Correo' },
+      { label: 'Descripción' },
+      { label: 'Foto' }
+    ];
+    let currentWizardStep = 0;
 
-      setTimeout(() => {
-        currentQIndex++;
-        renderQuestion();
-      }, 1600);
+    function renderizarPasoWizard(stepIndex) {
+      const total = WIZARD_STEPS.length;
+      currentWizardStep = Math.max(0, Math.min(total - 1, stepIndex));
+
+      const panels = document.querySelectorAll('#formSpotModal .wizard-step-panel');
+      panels.forEach((panel, idx) => {
+        panel.classList.toggle('active', idx === currentWizardStep);
+      });
+
+      document.getElementById('wizardStepCounter').textContent = `Paso ${currentWizardStep + 1} de ${total}`;
+      document.getElementById('wizardStepLabel').textContent = WIZARD_STEPS[currentWizardStep].label;
+      document.getElementById('wizardProgressFill').style.width = `${((currentWizardStep + 1) / total) * 100}%`;
+
+      const prevBtn = document.getElementById('btnWizardPrev');
+      const nextBtn = document.getElementById('btnWizardNext');
+      const submitBtn = document.getElementById('btnGuardarSpot');
+
+      prevBtn.disabled = currentWizardStep === 0;
+
+      const isLast = currentWizardStep === total - 1;
+      nextBtn.style.display = isLast ? 'none' : 'block';
+      submitBtn.style.display = isLast ? 'block' : 'none';
     }
 
-    document.getElementById('btn-close-game').addEventListener('click', () => {
-      document.getElementById('modal-game').classList.remove('active');
-      quizDeclinedOrFinished = true;
+    function validarPasoActual() {
+      if (currentWizardStep === 0) {
+        if (!selectedCoords) {
+          mostrarToast('Selecciona primero un punto en el mapa o con GPS');
+          return false;
+        }
+        const cerca = buscarPuntoCercano(selectedCoords.lat, selectedCoords.lng);
+        if (cerca) {
+          mostrarToast(`⚠️ Hay "${cerca.spot.title}" a ${cerca.meters} m (mín. ${MIN_DISTANCE_METERS} m)`);
+          return false;
+        }
+      } else if (currentWizardStep === 2) {
+        const title = document.getElementById('spotTitle').value.trim();
+        if (!title) {
+          mostrarToast('Escribe el nombre del punto para continuar');
+          document.getElementById('spotTitle').focus();
+          return false;
+        }
+      } else if (currentWizardStep === 4) {
+        const author = document.getElementById('spotAuthorName').value.trim();
+        if (!author) {
+          mostrarToast('Escribe tu nombre o alias para continuar');
+          document.getElementById('spotAuthorName').focus();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function pasoSiguiente() {
+      if (!validarPasoActual()) return;
+      renderizarPasoWizard(currentWizardStep + 1);
+    }
+
+    function pasoAnterior() {
+      renderizarPasoWizard(currentWizardStep - 1);
+    }
+
+    function calcularDistanciaMetros(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) *
+        Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function buscarPuntoCercano(lat, lng, minMetros = MIN_DISTANCE_METERS) {
+      let masCercano = null;
+      let menorDist = Infinity;
+
+      for (const s of knownSpots) {
+        if (typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
+        const d = calcularDistanciaMetros(lat, lng, s.lat, s.lng);
+        if (d < menorDist) {
+          menorDist = d;
+          masCercano = s;
+        }
+      }
+
+      if (masCercano && menorDist < minMetros) {
+        return { spot: masCercano, meters: Math.round(menorDist) };
+      }
+      return null;
+    }
+
+    function obtenerTipoPunto(spot) {
+      const rawType = spot && spot.spot_type ? String(spot.spot_type) : 'spotting';
+      return TIPOS_PUNTO[rawType] ? rawType : 'spotting';
+    }
+
+    function crearIconoSpotterCamara() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 40 42');
+      svg.setAttribute('class', 'spot-marker-cam-svg');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const head = document.createElementNS(svgNS, 'circle');
+      head.setAttribute('cx', '20');
+      head.setAttribute('cy', '9');
+      head.setAttribute('r', '5.5');
+      head.setAttribute('fill', '#fde68a');
+      head.setAttribute('stroke', '#1e293b');
+      head.setAttribute('stroke-width', '2');
+
+      const body = document.createElementNS(svgNS, 'path');
+      body.setAttribute('d', 'M11 33 C11 22, 29 22, 29 33 L29 37 L11 37 Z');
+      body.setAttribute('fill', '#2563eb');
+      body.setAttribute('stroke', '#1e293b');
+      body.setAttribute('stroke-width', '2');
+      body.setAttribute('stroke-linejoin', 'round');
+
+      const camBody = document.createElementNS(svgNS, 'rect');
+      camBody.setAttribute('x', '10');
+      camBody.setAttribute('y', '16.5');
+      camBody.setAttribute('width', '20');
+      camBody.setAttribute('height', '12');
+      camBody.setAttribute('rx', '3');
+      camBody.setAttribute('fill', '#1e293b');
+      camBody.setAttribute('stroke', '#f8fafc');
+      camBody.setAttribute('stroke-width', '1.6');
+
+      const camTop = document.createElementNS(svgNS, 'rect');
+      camTop.setAttribute('x', '15.5');
+      camTop.setAttribute('y', '14.2');
+      camTop.setAttribute('width', '6');
+      camTop.setAttribute('height', '2.5');
+      camTop.setAttribute('rx', '1');
+      camTop.setAttribute('fill', '#38bdf8');
+
+      const lensOuter = document.createElementNS(svgNS, 'circle');
+      lensOuter.setAttribute('cx', '20');
+      lensOuter.setAttribute('cy', '22.5');
+      lensOuter.setAttribute('r', '4.2');
+      lensOuter.setAttribute('fill', '#0f172a');
+      lensOuter.setAttribute('stroke', '#38bdf8');
+      lensOuter.setAttribute('stroke-width', '1.5');
+
+      const lensCore = document.createElementNS(svgNS, 'circle');
+      lensCore.setAttribute('cx', '20');
+      lensCore.setAttribute('cy', '22.5');
+      lensCore.setAttribute('r', '1.6');
+      lensCore.setAttribute('fill', '#bae6fd');
+
+      svg.appendChild(head);
+      svg.appendChild(body);
+      svg.appendChild(camBody);
+      svg.appendChild(camTop);
+      svg.appendChild(lensOuter);
+      svg.appendChild(lensCore);
+
+      return svg;
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function abrirModal(id) {
+      document.getElementById(id).classList.add('open');
+      if (id === 'formSpotModal') {
+        renderizarPasoWizard(currentWizardStep);
+      }
+    }
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('open');
+      el.classList.remove('keyboard-open');
+      el.style.removeProperty('--vv-height');
+    }
+    function cerrarSiFondo(e, id) { if (e.target && e.target.id === id) cerrarModal(id); }
+
+    function setPickingBanner(text, active) {
+      const el = document.getElementById('bottomHint');
+      el.textContent = text;
+      el.classList.toggle('show', Boolean(active));
+      el.classList.toggle('picking', Boolean(active));
+    }
+
+    function solicitarAdvertenciaAntesDeAnadir() {
+      abrirModal('responsibilityModal');
+    }
+
+    function continuarTrasAdvertencia() {
+      cerrarModal('responsibilityModal');
+      iniciarSeleccionEnMapa();
+    }
+
+    function iniciarSeleccionEnMapa() {
+      isPickingSpot = true;
+      cerrarModal('formSpotModal');
+      setPickingBanner(`📍 Toca en el mapa el lugar exacto (mín. ${MIN_DISTANCE_METERS} m de otro punto)...`, true);
+    }
+
+    function elegirEnMapa() {
+      iniciarSeleccionEnMapa();
+    }
+
+    function usarMiGPS() {
+      if (!navigator.geolocation) {
+        mostrarToast('GPS no disponible en este dispositivo');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const cerca = buscarPuntoCercano(lat, lng);
+          if (cerca) {
+            mostrarToast(`⚠️ Hay "${cerca.spot.title}" a ${cerca.meters} m (mínimo ${MIN_DISTANCE_METERS} m)`);
+          }
+          selectedCoords = { lat, lng };
+          actualizarTextoCoords();
+          map.flyTo({ center: [lng, lat], zoom: 14.5 });
+        },
+        (err) => mostrarToast('Error GPS: ' + err.message),
+        { enableHighAccuracy: true }
+      );
+    }
+
+    function actualizarTextoCoords() {
+      const el = document.getElementById('coordsDisplay');
+      if (!selectedCoords) {
+        el.textContent = 'Coordenadas: toca el mapa o usa GPS';
+        return;
+      }
+      el.textContent = `📍 ${selectedCoords.lat.toFixed(5)}, ${selectedCoords.lng.toFixed(5)}`;
+    }
+
+    map.on('click', (e) => {
+      if (!isPickingSpot) return;
+      isPickingSpot = false;
+      setPickingBanner('', false);
+
+      const cerca = buscarPuntoCercano(e.lngLat.lat, e.lngLat.lng);
+      if (cerca) {
+        mostrarToast(`⚠️ No se puede poner aquí: "${cerca.spot.title}" está a ${cerca.meters} m (mín. ${MIN_DISTANCE_METERS} m)`);
+        return;
+      }
+
+      selectedCoords = { lat: e.lngLat.lat, lng: e.lngLat.lng };
+      actualizarTextoCoords();
+      renderizarPasoWizard(1);
+      abrirModal('formSpotModal');
     });
 
-    /* =========================================================
-        5. MENSAJE TIPO WHATSAPP AUTOMÁTICO (UNA VEZ AL DÍA)
-    ========================================================= */
-    function playFuturisticNotificationSound() {
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        const ctx = new AudioContext();
-
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc1.type = 'sine';
-        osc2.type = 'triangle';
-
-        osc1.frequency.setValueAtTime(880, ctx.currentTime);
-        osc1.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.08);
-
-        osc2.frequency.setValueAtTime(1320, ctx.currentTime + 0.04);
-        osc2.frequency.exponentialRampToValueAtTime(2640, ctx.currentTime + 0.12);
-
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc1.start(ctx.currentTime);
-        osc2.start(ctx.currentTime + 0.04);
-        osc1.stop(ctx.currentTime + 0.25);
-        osc2.stop(ctx.currentTime + 0.25);
-      } catch (err) {
-        console.log('Audio no interactuado aún');
-      }
-    }
-
-    function checkAndShowWhatsAppNotification() {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const lastShownDate = localStorage.getItem('spotters_wa_toast_date');
-
-      if (lastShownDate === todayStr) {
-        return;
+    async function comprimirImagenAlMaximo(file, maxDimension = 1024, initialQuality = 0.45) {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        return file;
       }
 
-      setTimeout(() => {
-        const toast = document.getElementById('wa-info-toast');
-        if (!toast) return;
-
-        localStorage.setItem('spotters_wa_toast_date', todayStr);
-        playFuturisticNotificationSound();
-        toast.classList.add('show');
-
-        setTimeout(() => {
-          toast.classList.remove('show');
-        }, 9000);
-
-      }, 3000);
-    }
-
-    window.addEventListener('load', checkAndShowWhatsAppNotification);
-  </script>
-
-  <!-- REGISTRO DEL SERVICE WORKER (ÚNICAMENTE SILENCIOSO AL CARGAR) -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Service Worker registrado correctamente'))
-          .catch(err => console.error('Error al registrar Service Worker:', err));
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+        reader.readAsDataURL(file);
       });
-    }
 
-    /* FUNCIÓN MANUAL DUAL: WEBINTOAPP (APK) + SERVICE WORKER (PWA/WEB) */
-    async function solicitarPermisoPushManual() {
-      console.log("Iniciando solicitud de notificaciones...");
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Formato de imagen no válido'));
+        image.src = dataUrl;
+      });
 
-      // 1. DETECCIÓN Y REGISTRO DENTRO DE LA APK DE WEBINTOAPP
-      if (typeof WebintoApp !== 'undefined' || window.WebintoAppJS || typeof wia !== 'undefined') {
-        console.log("Entorno detectado: APK WebintoApp");
-        try {
-          if (window.WebintoAppJS && window.WebintoAppJS.registerPush) {
-            window.WebintoAppJS.registerPush();
-          } else if (typeof wia !== 'undefined' && wia.registerPush) {
-            wia.registerPush();
-          } else if (typeof WebintoApp !== 'undefined' && WebintoApp.registerPush) {
-            WebintoApp.registerPush();
-          }
-          console.log("¡Suscripción enviada a WebintoApp correctamente!");
-        } catch (e) {
-          console.error("Error al registrar en WebintoApp:", e);
-        }
-        return;
-      }
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
 
-      // 2. DETECCIÓN Y REGISTRO EN NAVEGADOR WEB / PWA (SUPABASE)
-      console.log("Entorno detectado: Navegador Web / PWA");
-      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        console.error("Este navegador no soporta notificaciones Push.");
-        return;
-      }
-
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-          const registration = await navigator.serviceWorker.ready;
-          
-          if (typeof solicitarSuscripcionPush === 'function') {
-            await solicitarSuscripcionPush();
-          } else {
-            console.log("Permiso concedido. Lógica de suscripción lista en app.js");
-          }
+      if (width > maxDimension || height > maxDimension) {
+        if (width >= height) {
+          height = Math.round((height * maxDimension) / width);
+          width = maxDimension;
         } else {
-          console.log("El permiso de notificaciones no fue concedido");
+          width = Math.round((width * maxDimension) / height);
+          height = maxDimension;
         }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, width);
+      canvas.height = Math.max(1, height);
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      let quality = initialQuality;
+      let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+
+      let passes = 0;
+      while (blob && blob.size > 180 * 1024 && passes < 4) {
+        passes++;
+        if (quality > 0.25) {
+          quality = Math.max(0.25, Number((quality - 0.1).toFixed(2)));
+        } else {
+          canvas.width = Math.max(320, Math.round(canvas.width * 0.75));
+          canvas.height = Math.max(240, Math.round(canvas.height * 0.75));
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      }
+
+      if (!blob) return file;
+
+      const baseName = (file.name || 'foto').replace(/\.[^/.]+$/, '');
+      return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+    }
+
+    async function subirFotoSiExiste(file) {
+      if (!file) return null;
+
+      const compressedFile = await comprimirImagenAlMaximo(file, 1024, 0.45);
+      const filePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(filePath, compressedFile, {
+        contentType: 'image/jpeg',
+        cacheControl: '3600',
+        upsert: false
+      });
+
+      if (error) throw new Error('Error subiendo foto: ' + error.message);
+
+      const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return data ? data.publicUrl : null;
+    }
+
+    async function guardarSpot() {
+      const spot_type = document.getElementById('spotTypeSelect').value || 'spotting';
+      const title = document.getElementById('spotTitle').value.trim();
+      const airport_code = document.getElementById('spotAirport').value;
+      const author_name = document.getElementById('spotAuthorName').value.trim();
+      const author_email = document.getElementById('spotAuthorEmail').value.trim() || null;
+      const description = document.getElementById('spotDesc').value.trim() || null;
+      const photoFile = document.getElementById('spotPhotoInput').files[0] || null;
+
+      if (!selectedCoords) {
+        renderizarPasoWizard(0);
+        mostrarToast('Selecciona primero un punto en el mapa o con GPS');
+        return;
+      }
+
+      const cerca = buscarPuntoCercano(selectedCoords.lat, selectedCoords.lng);
+      if (cerca) {
+        renderizarPasoWizard(0);
+        mostrarToast(`⚠️ No se puede guardar: hay "${cerca.spot.title}" a ${cerca.meters} m (mínimo ${MIN_DISTANCE_METERS} m)`);
+        return;
+      }
+
+      if (!title) {
+        renderizarPasoWizard(2);
+        mostrarToast('Completa el nombre del punto');
+        return;
+      }
+
+      if (!author_name) {
+        renderizarPasoWizard(4);
+        mostrarToast('Completa tu nombre o alias');
+        return;
+      }
+
+      const btn = document.getElementById('btnGuardarSpot');
+      btn.disabled = true;
+
+      try {
+        const photo_url = await subirFotoSiExiste(photoFile);
+
+        const payload = {
+          spot_type,
+          title,
+          airport_code,
+          author_name,
+          author_email,
+          description,
+          photo_url,
+          lat: selectedCoords.lat,
+          lng: selectedCoords.lng,
+          status: 'pending'
+        };
+
+        const { error } = await sb.from('spotting_spots').insert(payload);
+        if (error) throw new Error(error.message);
+
+        document.getElementById('spotTitle').value = '';
+        document.getElementById('spotDesc').value = '';
+        document.getElementById('spotPhotoInput').value = '';
+        document.getElementById('spotTypeSelect').value = 'spotting';
+        renderizarPasoWizard(0);
+        cerrarModal('formSpotModal');
+
+        mostrarToast('📨 Enviado a moderación. Se publicará al aprobarse');
+        await cargarTodo();
       } catch (err) {
-        console.error("Error al solicitar permiso:", err);
+        mostrarToast(err.message || 'No se pudo guardar');
+      } finally {
+        btn.disabled = false;
       }
     }
+
+    async function cargarTodo() {
+      const [
+        { data: spotsData, error: spotsErr },
+        { data: servicesData }
+      ] = await Promise.all([
+        sb.from('spotting_spots').select('*').order('created_at', { ascending: false }),
+        sb.from('spotting_map_services').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (spotsErr) {
+        mostrarToast('Error cargando puntos: ' + spotsErr.message);
+        return;
+      }
+
+      knownSpots = Array.isArray(spotsData) ? spotsData : [];
+      approvedSpots = knownSpots.filter(r => r.status === 'approved');
+      allServices = Array.isArray(servicesData) ? servicesData : [];
+
+      renderizarMarcadoresAprobados();
+      renderizarMarcadoresServicios();
+
+      if (activeSpotDetail && document.getElementById('spotDetailModal').classList.contains('open')) {
+        cargarNotas48h(activeSpotDetail.id);
+      }
+    }
+
+    function filtrarAeropuerto() {
+      const code = document.getElementById('airportFilter').value;
+      const target = AEROPUERTOS_CENTROS[code] || AEROPUERTOS_CENTROS.ALL;
+      map.flyTo({ center: target.center, zoom: target.zoom, pitch: 0 });
+      renderizarMarcadoresAprobados();
+      renderizarMarcadoresServicios();
+    }
+
+    function renderizarMarcadoresAprobados() {
+      spotMarkers.forEach(m => m.remove());
+      spotMarkers = [];
+
+      const filterCode = document.getElementById('airportFilter').value;
+      const visibleSpots = approvedSpots.filter(s => filterCode === 'ALL' || s.airport_code === filterCode);
+      document.getElementById('spotsCounter').textContent =
+        `📸 ${visibleSpots.length} visibles · ${approvedSpots.length} aprobados`;
+
+      visibleSpots.forEach(spot => {
+        const tipoKey = obtenerTipoPunto(spot);
+        const tipoMeta = TIPOS_PUNTO[tipoKey];
+        const esServicio = tipoKey !== 'spotting';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'spot-marker' + (esServicio ? ' is-service' : '');
+
+        const pill = document.createElement('div');
+        pill.className = 'spot-marker-pill';
+        pill.textContent = `${tipoMeta.icon} ${spot.title}`;
+
+        wrap.appendChild(pill);
+
+        if (esServicio) {
+          const badge = document.createElement('div');
+          badge.className = 'spot-type-badge';
+          badge.textContent = tipoMeta.icon;
+          wrap.appendChild(badge);
+        } else {
+          wrap.appendChild(crearIconoSpotterCamara());
+        }
+
+        wrap.addEventListener('click', () => abrirDetalleSpot(spot));
+
+        const marker = new mapboxgl.Marker({ element: wrap, anchor: 'bottom' })
+          .setLngLat([spot.lng, spot.lat])
+          .addTo(map);
+
+        spotMarkers.push(marker);
+      });
+    }
+
+    function renderizarMarcadoresServicios() {
+      serviceMarkers.forEach(m => m.remove());
+      serviceMarkers = [];
+
+      const srvFilter = document.getElementById('serviceFilter').value;
+      if (srvFilter === 'NONE') return;
+
+      const airportFilter = document.getElementById('airportFilter').value;
+      const visibleServices = allServices.filter(srv => {
+        const matchAirport = airportFilter === 'ALL' || srv.airport_code === airportFilter;
+        const matchType = srvFilter === 'ALL' || srv.service_type === srvFilter;
+        return matchAirport && matchType;
+      });
+
+      visibleServices.forEach(srv => {
+        const meta = TIPOS_RECURSO[srv.service_type] || { icon: '🧭', label: 'Recurso' };
+        const wrap = document.createElement('div');
+        wrap.className = 'service-marker';
+
+        const pill = document.createElement('div');
+        pill.className = 'service-marker-pill';
+        pill.textContent = `${meta.icon} ${srv.title}`;
+
+        const badge = document.createElement('div');
+        badge.className = 'service-marker-badge';
+        badge.textContent = meta.icon;
+
+        wrap.appendChild(pill);
+        wrap.appendChild(badge);
+        wrap.addEventListener('click', () => abrirDetalleServicio(srv));
+
+        const marker = new mapboxgl.Marker({ element: wrap, anchor: 'bottom' })
+          .setLngLat([srv.lng, srv.lat])
+          .addTo(map);
+
+        serviceMarkers.push(marker);
+      });
+    }
+
+    function abrirDetalleServicio(srv) {
+      const meta = TIPOS_RECURSO[srv.service_type] || { icon: '🧭', label: 'Recurso' };
+      document.getElementById('serviceDetailTitle').textContent = `${meta.icon} ${srv.title}`;
+      document.getElementById('serviceDetailSub').textContent = `${meta.label} · Zona: ${srv.airport_code || 'General'}`;
+      document.getElementById('serviceDetailNotes').textContent = srv.notes || 'Recurso disponible en este punto del mapa.';
+      document.getElementById('serviceDetailGmapsLink').href =
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${srv.lat},${srv.lng}`)}`;
+      abrirModal('serviceDetailModal');
+    }
+
+    function abrirDetalleSpot(spot) {
+      activeSpotDetail = spot;
+      const tipoMeta = TIPOS_PUNTO[obtenerTipoPunto(spot)];
+      document.getElementById('detailTitle').textContent = `${tipoMeta.icon} ${spot.title}`;
+      document.getElementById('detailSub').textContent = `${tipoMeta.label} · Zona: ${spot.airport_code || 'General'}`;
+      document.getElementById('detailDesc').textContent = spot.description || 'Punto de observación / fotografía de aeronaves.';
+      document.getElementById('detailAuthor').textContent = `Añadido por: ${spot.author_name || 'Spotter'}`;
+
+      const imgEl = document.getElementById('detailPhoto');
+      if (spot.photo_url) {
+        imgEl.src = spot.photo_url;
+        imgEl.style.display = 'block';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+      }
+
+      document.getElementById('detailGmapsLink').href =
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${spot.lat},${spot.lng}`)}`;
+
+      abrirModal('spotDetailModal');
+      cargarNotas48h(spot.id);
+    }
+
+    async function cargarNotas48h(spotId) {
+      const listEl = document.getElementById('notesList');
+      listEl.innerHTML = '<div class="modal-sub">Cargando notas...</div>';
+
+      const { data, error } = await sb
+        .from('spotting_spot_notes')
+        .select('*')
+        .eq('spot_id', spotId)
+        .eq('status', 'approved')
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+      if (error) {
+        listEl.innerHTML = '<div class="modal-sub">No se pudieron cargar las notas.</div>';
+        return;
+      }
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<div class="modal-sub">Sin notas aprobadas en las últimas 48h.</div>';
+        return;
+      }
+
+      listEl.innerHTML = data.map(n => {
+        const horasRest = Math.max(1, Math.ceil((new Date(n.expires_at).getTime() - Date.now()) / 3600000));
+        return `
+          <div class="note-item">
+            <div class="note-top">
+              <strong>${escapeHtml(n.author_name || 'Spotter')}</strong>
+              <span>Caduca en ~${horasRest}h</span>
+            </div>
+            <div>${escapeHtml(n.note_text)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function publicarNota48h() {
+      if (!activeSpotDetail) return;
+      const author_name = document.getElementById('noteAuthorInput').value.trim() || 'Spotter';
+      const note_text = document.getElementById('noteTextInput').value.trim();
+      if (!note_text) {
+        mostrarToast('Escribe una nota antes de enviar');
+        return;
+      }
+
+      const expires_at = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+      const { error } = await sb.from('spotting_spot_notes').insert({
+        spot_id: activeSpotDetail.id,
+        author_name,
+        note_text,
+        status: 'pending',
+        expires_at
+      });
+
+      if (error) {
+        mostrarToast('Error al enviar nota: ' + error.message);
+        return;
+      }
+
+      document.getElementById('noteTextInput').value = '';
+      mostrarToast('⏳ Nota enviada a moderación (duración 48h al aprobarse)');
+      await cargarTodo();
+    }
+
+    (function configurarSubidaConTeclado() {
+      const trackedBackdrops = [
+        document.getElementById('spotDetailModal'),
+        document.getElementById('formSpotModal')
+      ].filter(Boolean);
+
+      const trackedInputs = [
+        document.getElementById('noteAuthorInput'),
+        document.getElementById('noteTextInput'),
+        document.getElementById('spotTitle'),
+        document.getElementById('spotAuthorName'),
+        document.getElementById('spotAuthorEmail'),
+        document.getElementById('spotDesc')
+      ].filter(Boolean);
+
+      function getOpenBackdrop() {
+        return trackedBackdrops.find((b) => b.classList.contains('open')) || null;
+      }
+
+      function actualizarViewportTeclado() {
+        const activeBackdrop = getOpenBackdrop();
+        if (!activeBackdrop) return;
+        if (window.visualViewport) {
+          const vv = window.visualViewport;
+          const keyboardVisible = (window.innerHeight - vv.height) > 110;
+          activeBackdrop.style.setProperty('--vv-height', `${Math.max(240, Math.round(vv.height - 20))}px`);
+          activeBackdrop.classList.toggle('keyboard-open', keyboardVisible);
+        }
+      }
+
+      trackedInputs.forEach((input) => {
+        input.addEventListener('focus', () => {
+          const activeBackdrop = getOpenBackdrop();
+          if (!activeBackdrop) return;
+          activeBackdrop.classList.add('keyboard-open');
+          actualizarViewportTeclado();
+          setTimeout(() => {
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 180);
+        });
+
+        input.addEventListener('blur', () => {
+          setTimeout(() => {
+            const active = document.activeElement;
+            if (!trackedInputs.includes(active)) {
+              trackedBackdrops.forEach((b) => {
+                b.classList.remove('keyboard-open');
+                b.style.removeProperty('--vv-height');
+              });
+            }
+          }, 120);
+        });
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', actualizarViewportTeclado);
+        window.visualViewport.addEventListener('scroll', actualizarViewportTeclado);
+      }
+    })();
+
+    map.on('load', () => {
+      aplicarToqueCartoonALasCapas();
+      cargarTodo();
+    });
   </script>
-  <script src="./app.js"></script>
 </body>
 </html>
