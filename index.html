@@ -631,6 +631,15 @@
       overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.preview-cone-step {
+      background: rgba(6, 9, 15, 0.16);
+      pointer-events: none;
+    }
+    .modal-backdrop.preview-cone-step .modal-card {
+      pointer-events: auto;
+      background: rgba(18, 23, 34, 0.92);
+      backdrop-filter: blur(6px);
+    }
     .modal-backdrop.keyboard-open {
       align-items: flex-start;
       padding-top: 0;
@@ -1231,9 +1240,9 @@
       <!-- Paso 7: Cono de visión -->
       <div class="wizard-step-panel" data-step="6">
         <label for="spotBearingRange" class="field-label">7. Cono de visión (rumbo de cámara)</label>
-        <div class="wizard-step-hint">Hacia qué dirección cardinal o grados apuntas al fotografiar la pista/avión.</div>
+        <div class="wizard-step-hint">Mueve a izquierda o derecha para ver en el mapa hacia dónde apunta el cono.</div>
         <div class="bearing-row">
-          <input id="spotBearingRange" type="range" class="bearing-slider" min="0" max="359" step="1" value="90" oninput="actualizarEtiquetaRumbo()" />
+          <input id="spotBearingRange" type="range" class="bearing-slider" min="0" max="359" step="1" value="90" oninput="onBearingSliderInput()" />
           <span id="spotBearingLabel" class="bearing-badge">090° (E)</span>
         </div>
       </div>
@@ -1515,7 +1524,11 @@
     map.on('style.load', () => {
       aplicarToqueCartoonALasCapas();
       asegurarCapaConosVision();
-      renderizarConosVision(approvedSpots);
+      if (isPreviewingConeStep()) {
+        renderizarConoPreviewEnMapa();
+      } else {
+        renderizarConosVision(approvedSpots);
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -1541,11 +1554,6 @@
     function formatearRumbo(deg) {
       const norm = ((Math.round(Number(deg) || 0) % 360) + 360) % 360;
       return `${String(norm).padStart(3, '0')}° (${degToCardinal(norm)})`;
-    }
-
-    function actualizarEtiquetaRumbo() {
-      const val = Number(document.getElementById('spotBearingRange').value || 90);
-      document.getElementById('spotBearingLabel').textContent = formatearRumbo(val);
     }
 
     function extraerRumboDeSpot(spot) {
@@ -1583,18 +1591,17 @@
       return [(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
     }
 
-    function construirPoligonoCono(spot) {
-      const bearing = extraerRumboDeSpot(spot);
+    function construirPoligonoConoDesdeCoordenadas(lat, lng, bearing, id = 'preview-cone') {
       const startDeg = bearing - VISION_CONE_HALF_ANGLE_DEG;
       const endDeg = bearing + VISION_CONE_HALF_ANGLE_DEG;
       const steps = 14;
-      const coords = [[spot.lng, spot.lat]];
+      const coords = [[lng, lat]];
 
       for (let i = 0; i <= steps; i++) {
         const deg = startDeg + ((endDeg - startDeg) * i) / steps;
-        coords.push(destinoPorDistanciaRumbo(spot.lat, spot.lng, VISION_CONE_RADIUS_M, deg));
+        coords.push(destinoPorDistanciaRumbo(lat, lng, VISION_CONE_RADIUS_M, deg));
       }
-      coords.push([spot.lng, spot.lat]);
+      coords.push([lng, lat]);
 
       return {
         type: 'Feature',
@@ -1603,10 +1610,19 @@
           coordinates: [coords]
         },
         properties: {
-          id: spot.id,
+          id,
           bearing
         }
       };
+    }
+
+    function construirPoligonoCono(spot) {
+      return construirPoligonoConoDesdeCoordenadas(
+        spot.lat,
+        spot.lng,
+        extraerRumboDeSpot(spot),
+        spot.id
+      );
     }
 
     function renderizarConosVision(spots) {
@@ -1622,6 +1638,73 @@
         .map(construirPoligonoCono);
 
       src.setData({ type: 'FeatureCollection', features });
+    }
+
+    function obtenerOrigenPreviewCono() {
+      if (selectedCoords && typeof selectedCoords.lat === 'number' && typeof selectedCoords.lng === 'number') {
+        return { lat: selectedCoords.lat, lng: selectedCoords.lng };
+      }
+      const airportCode = document.getElementById('spotAirport')?.value || document.getElementById('airportFilter')?.value;
+      const airport = AEROPUERTOS_ESPANA.find(a => a.code === airportCode);
+      if (airport && Array.isArray(airport.center)) {
+        return { lat: airport.center[1], lng: airport.center[0] };
+      }
+      const center = map && map.getCenter ? map.getCenter() : null;
+      return center ? { lat: center.lat, lng: center.lng } : { lat: 41.2974, lng: 2.0785 };
+    }
+
+    function renderizarConoPreviewEnMapa() {
+      asegurarCapaConosVision();
+      const src = map.getSource && map.getSource('vision-cones-src');
+      if (!src) return;
+
+      const bearing = ((Number(document.getElementById('spotBearingRange')?.value ?? 90) % 360) + 360) % 360;
+      const origin = obtenerOrigenPreviewCono();
+      const previewFeature = construirPoligonoConoDesdeCoordenadas(origin.lat, origin.lng, bearing, 'preview-cone');
+
+      src.setData({
+        type: 'FeatureCollection',
+        features: [previewFeature]
+      });
+    }
+
+    function isPreviewingConeStep() {
+      const modal = document.getElementById('formSpotModal');
+      return Boolean(modal && modal.classList.contains('open') && currentWizardStep === 6);
+    }
+
+    function actualizarModoPreviewCono() {
+      const modal = document.getElementById('formSpotModal');
+      const active = isPreviewingConeStep();
+      if (modal) {
+        modal.classList.toggle('preview-cone-step', active);
+      }
+      if (active) {
+        const origin = obtenerOrigenPreviewCono();
+        if (map && map.easeTo) {
+          const currentZoom = map.getZoom ? map.getZoom() : 12;
+          map.easeTo({
+            center: [origin.lng, origin.lat],
+            zoom: Math.max(currentZoom, 14.3),
+            duration: 350
+          });
+        }
+        renderizarConoPreviewEnMapa();
+      } else {
+        renderizarConosVision(approvedSpots);
+      }
+    }
+
+    function actualizarEtiquetaRumbo() {
+      const val = Number(document.getElementById('spotBearingRange').value || 90);
+      document.getElementById('spotBearingLabel').textContent = formatearRumbo(val);
+    }
+
+    function onBearingSliderInput() {
+      actualizarEtiquetaRumbo();
+      if (isPreviewingConeStep()) {
+        renderizarConoPreviewEnMapa();
+      }
     }
 
     /* Cálculo solar aproximado (azimut y elevación en grados) */
@@ -1980,6 +2063,7 @@
       if (currentWizardStep === 6) {
         actualizarEtiquetaRumbo();
       }
+      actualizarModoPreviewCono();
     }
 
     function validarPasoActual() {
@@ -2125,8 +2209,12 @@
       const el = document.getElementById(id);
       el.classList.remove('open');
       el.classList.remove('keyboard-open');
+      el.classList.remove('preview-cone-step');
       el.style.removeProperty('--vv-height');
       el.style.removeProperty('--vv-top');
+      if (id === 'formSpotModal') {
+        renderizarConosVision(approvedSpots);
+      }
     }
     function cerrarSiFondo(e, id) { if (e.target && e.target.id === id) cerrarModal(id); }
 
@@ -2380,7 +2468,11 @@
       allServices = Array.isArray(servicesData) ? servicesData : [];
 
       renderizarMarcadoresAprobados();
-      renderizarConosVision(approvedSpots);
+      if (isPreviewingConeStep()) {
+        renderizarConoPreviewEnMapa();
+      } else {
+        renderizarConosVision(approvedSpots);
+      }
       renderizarMarcadoresServicios();
       renderizarMarcadoresMeteorologicos();
       actualizarHudSolarFijo();
@@ -2395,7 +2487,11 @@
       const target = AEROPUERTOS_CENTROS[code] || AEROPUERTOS_CENTROS.ALL;
       map.flyTo({ center: target.center, zoom: target.zoom, pitch: 0 });
       renderizarMarcadoresAprobados();
-      renderizarConosVision(approvedSpots);
+      if (isPreviewingConeStep()) {
+        renderizarConoPreviewEnMapa();
+      } else {
+        renderizarConosVision(approvedSpots);
+      }
       renderizarMarcadoresServicios();
       renderizarMarcadoresMeteorologicos();
       actualizarHudSolarFijo();
