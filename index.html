@@ -505,12 +505,13 @@
     }
 
     .btn-where-going {
+      flex: 1 1 auto;
       background: #0ea5e9;
       border: 1px solid #7dd3fc;
       color: #ffffff;
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
+      padding: 10px 10px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -520,11 +521,79 @@
       white-space: nowrap;
     }
     .btn-where-going:active { transform: scale(0.98); }
+    .btn-where-going.is-active {
+      background: #0284c7;
+      box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.45);
+    }
 
-    .place-story-card {
-      max-width: 420px;
-      padding: 13px;
-      gap: 10px;
+    .btn-my-photos {
+      flex: 1 1 auto;
+      background: #172554;
+      border: 1px solid #60a5fa;
+      color: #dbeafe;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-my-photos:active { transform: scale(0.98); }
+    .btn-my-photos.is-active {
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.45);
+    }
+
+    /* Desplegable integrado dentro de la misma tarjeta del avatar */
+    .avatar-drawer-panel {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      background: #101622;
+      border: 1px solid #2b3a54;
+      border-radius: 12px;
+      padding: 11px;
+      max-height: 320px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .avatar-drawer-panel.open {
+      display: flex;
+    }
+    .avatar-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: -11px;
+      background: #101622;
+      padding: 2px 0 6px;
+      border-bottom: 1px solid #222c40;
+      z-index: 2;
+    }
+    .avatar-drawer-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .avatar-drawer-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .place-story-badge {
       display: inline-flex;
@@ -540,29 +609,52 @@
     .place-story-box {
       background: #171e2c;
       border: 1px solid #27344b;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 12.5px;
-      line-height: 1.62;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 12px;
+      line-height: 1.6;
       color: #f1f5f9;
-      max-height: 300px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       user-select: text;
     }
-    .place-story-box p {
-      margin: 0;
-    }
+    .place-story-box p { margin: 0; }
     .place-story-meta {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10.5px;
+      font-size: 10px;
       color: #94a3b8;
-      background: #101622;
+      background: #0d1320;
       border: 1px solid #222c40;
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 6px 8px;
+    }
+
+    .place-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    .place-photo-card {
+      background: #171e2c;
+      border: 1px solid #27344b;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .place-photo-card img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      display: block;
+      background: #0d1320;
+    }
+    .place-photo-caption {
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #e2e8f0;
+      line-height: 1.35;
     }
 
     .optics-box { background: #141c2b; border: 1px solid #293852; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
@@ -579,16 +671,13 @@
     .wx-stat-card { background: #171e2c; border: 1px solid #27344b; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
     .wx-stat-label { font-size: 10px; color: #94a3b8; font-weight: 700; }
     .wx-stat-value { font-size: 13px; color: #f8fafc; font-weight: 800; }
-    .metar-box { background: #0d121b; border: 1px solid #293852; border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
-    .metar-title { font-size: 10.5px; font-weight: 800; color: #7dd3fc; letter-spacing: 0.02em; }
-    .metar-raw { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; line-height: 1.45; color: #e2e8f0; word-break: break-word; user-select: all; }
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(6, 9, 15, 0.78); display: none; align-items: flex-start; justify-content: center; padding: 12px; padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; }
     .modal-backdrop.open { display: flex; }
-    #placeStoryModal.modal-backdrop { z-index: 40; align-items: center; }
+    #avatarMessageModal.modal-backdrop { align-items: center; }
     .modal-backdrop.preview-cone-step { background: rgba(6, 9, 15, 0.16); pointer-events: none; }
     .modal-backdrop.preview-cone-step .modal-card { pointer-events: auto; background: rgba(18, 23, 34, 0.92); backdrop-filter: blur(6px); }
-    .modal-card { width: 100%; max-width: 520px; max-height: 84dvh; background: #121722; border: 1.5px solid #2e3d58; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72); }
+    .modal-card { width: 100%; max-width: 520px; max-height: 88dvh; background: #121722; border: 1.5px solid #2e3d58; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #222c40; padding-bottom: 8px; }
     .modal-title { font-size: 14px; font-weight: 800; color: #f8fafc; }
     .modal-sub { font-size: 10.5px; color: #94a3b8; }
@@ -618,7 +707,7 @@
     .input, .select, .textarea { width: 100%; background: #0f141e; border: 1px solid #2c3952; color: #f8fafc; border-radius: 9px; padding: 9px 10px; font-size: 13px; outline: none; }
     .textarea { min-height: 76px; resize: vertical; }
     .coord-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #101622; border: 1px solid #27344b; border-radius: 9px; padding: 8px 10px; font-size: 11.5px; color: #93c5fd; }
-    .small-btn { background: #1d293d; border: 1px solid #3b82f6; color: #dbeafe; border-radius: 7px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .small-btn { background: #1d293d; border: 1px solid #3b82f6; color: #dbeafe; border-radius: 7px; padding: 5px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .btn-submit { flex: 2; background: #2563eb; border: none; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .spot-photo { width: 100%; max-height: 200px; object-fit: cover; border-radius: 11px; border: 1px solid #28354d; background: #0f141e; }
     .spot-meta-box { background: #171e2c; border: 1px solid #27344b; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: #e2e8f0; display: flex; flex-direction: column; gap: 4px; }
@@ -681,7 +770,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Modal Mensaje al tocar el muñeco -->
+  <!-- Modal Mensaje al tocar el muñeco (con desplegable integrado para Por dónde voy y Mis fotos) -->
   <div id="avatarMessageModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'avatarMessageModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -697,35 +786,46 @@
         <p id="avatarModalBody"></p>
       </div>
       <div class="action-row">
-        <button type="button" class="btn-where-going" onclick="abrirHistoriaPorDondeVoy()">📜 Por dónde voy</button>
+        <button id="btnToggleWhereGoing" type="button" class="btn-where-going" onclick="toggleSeccionAvatar('story')">📜 Por dónde voy</button>
+        <button id="btnToggleMyPhotos" type="button" class="btn-my-photos" onclick="toggleSeccionAvatar('photos')">🖼️ Mis fotos</button>
         <button type="button" class="btn-submit" onclick="cerrarModal('avatarMessageModal')">Seguir viendo el mapa</button>
       </div>
-    </div>
-  </div>
 
-  <!-- Tarjeta con la historia de la ciudad o pueblo por donde pasa -->
-  <div id="placeStoryModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'placeStoryModal')">
-    <div class="modal-card place-story-card">
-      <div class="modal-header">
-        <div>
-          <div id="placeStoryTitle" class="modal-title">📜 Por dónde voy</div>
-          <div id="placeStorySub" class="modal-sub">Historia local de la zona</div>
+      <!-- Desplegable: Por dónde voy -->
+      <div id="avatarStoryDrawer" class="avatar-drawer-panel" aria-live="polite">
+        <div class="avatar-drawer-header">
+          <div id="placeStoryTitle" class="avatar-drawer-title">📜 Por dónde voy</div>
+          <div class="avatar-drawer-actions">
+            <button type="button" class="small-btn" onclick="cargarHistoriaEnTarjeta(true)">🔄 Actualizar</button>
+            <button type="button" class="close-btn" onclick="cerrarSeccionAvatar()">▲</button>
+          </div>
         </div>
-        <button type="button" class="close-btn" onclick="cerrarModal('placeStoryModal')">✕</button>
+        <div id="placeStorySub" class="modal-sub">Historia local de la zona</div>
+        <span id="placeStoryBadge" class="place-story-badge">📖 Enciclopedia local</span>
+        <div id="placeStoryBox" class="place-story-box">
+          <p>Buscando por dónde pasa el recorrido y consultando su historia...</p>
+        </div>
+        <div id="placeStoryCoords" class="place-story-meta">Coordenadas actuales --</div>
       </div>
-      <span id="placeStoryBadge" class="place-story-badge">📖 Enciclopedia local</span>
-      <div id="placeStoryBox" class="place-story-box">
-        <p>Buscando por dónde pasa el recorrido y consultando su historia...</p>
-      </div>
-      <div id="placeStoryCoords" class="place-story-meta">Coordenadas actuales --</div>
-      <div class="action-row">
-        <button type="button" class="small-btn" style="flex:1;padding:8px;" onclick="abrirHistoriaPorDondeVoy()">🔄 Actualizar lugar</button>
-        <button type="button" class="btn-submit" style="flex:1;padding:8px;" onclick="cerrarModal('placeStoryModal')">Cerrar</button>
+
+      <!-- Desplegable: Mis fotos -->
+      <div id="avatarPhotosDrawer" class="avatar-drawer-panel" aria-live="polite">
+        <div class="avatar-drawer-header">
+          <div id="placePhotosTitle" class="avatar-drawer-title">🖼️ Mis fotos</div>
+          <div class="avatar-drawer-actions">
+            <button type="button" class="small-btn" onclick="cargarFotosEnTarjeta(true)">🔄 Actualizar</button>
+            <button type="button" class="close-btn" onclick="cerrarSeccionAvatar()">▲</button>
+          </div>
+        </div>
+        <div id="placePhotosSub" class="modal-sub">Imágenes del lugar en ruta</div>
+        <div id="placePhotosGrid" class="place-photos-grid">
+          <div class="place-photo-caption">Buscando fotos del lugar...</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Meteorología -->
+  <!-- Modal Meteorología (sin METAR) -->
   <div id="weatherAirportModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'weatherAirportModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -741,10 +841,6 @@
         <div class="wx-stat-card"><span class="wx-stat-label">🌬️ Viento</span><span id="wxWind" class="wx-stat-value">-- kt</span></div>
         <div class="wx-stat-card"><span class="wx-stat-label">📊 Presión (QNH)</span><span id="wxPressure" class="wx-stat-value">-- hPa</span></div>
         <div class="wx-stat-card"><span class="wx-stat-label">🌧️ Precipitación</span><span id="wxRain" class="wx-stat-value">-- mm/h</span></div>
-      </div>
-      <div class="metar-box">
-        <div class="metar-title">✈️ METAR</div>
-        <div id="wxMetarText" class="metar-raw">Consultando METAR...</div>
       </div>
     </div>
   </div>
@@ -933,6 +1029,7 @@
     const VISION_CONE_HALF_ANGLE_DEG = 26;
     const ADD_SPOT_CONFIG_KEY = 'add_spot_button_enabled';
     const ADD_SPOT_STORAGE_KEY = 'spotters_add_spot_enabled';
+    const AIRPORT_FILTER_STORAGE_KEY = 'spotters_selected_airport_v1';
     const MAP_AVATAR_CONFIG_KEY = 'map_avatar_config';
     const MAP_AVATAR_STATE_KEY = 'map_avatar_state_spain_v2';
     const MAP_AVATAR_STORAGE_KEY = 'spotters_map_avatar_config_v1';
@@ -1084,6 +1181,7 @@
     let avatarState = null;
     let avatarGeneratingLeg = false;
     let avatarAnimId = null;
+    let activeAvatarSection = null; // null | 'story' | 'photos'
 
     function actualizarEscalaDiscretaAvatarPorZoom() {
       const el = publicAvatarMarker && publicAvatarMarker.getElement && publicAvatarMarker.getElement();
@@ -1270,6 +1368,124 @@
       return null;
     }
 
+    async function buscarFotosLugarEnWikipedia(placeName, regionName, lat, lng) {
+      const fotos = [];
+      const seen = new Set();
+
+      function agregarFoto(url, caption) {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        fotos.push({ url, caption: limpiarTextoSinEnlaces(caption || placeName || 'Lugar en ruta') });
+      }
+
+      const candidatos = [];
+      if (placeName) candidatos.push(placeName);
+      if (placeName && regionName) candidatos.push(`${placeName} (${regionName})`);
+
+      for (const titulo of candidatos) {
+        try {
+          const mediaUrl = `https://es.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(titulo)}`;
+          const res = await fetch(mediaUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const items = Array.isArray(data?.items) ? data.items : [];
+            for (const item of items) {
+              if (item?.type !== 'image') continue;
+              const src = item?.srcset?.[item.srcset.length - 1]?.src || item?.srcset?.[0]?.src || '';
+              const fullUrl = src.startsWith('//') ? 'https:' + src : src;
+              if (!fullUrl || /\.(svg|ogg|ogv|webm)$/i.test(fullUrl)) continue;
+              const cap = item?.caption?.text || titulo;
+              agregarFoto(fullUrl, cap);
+              if (fotos.length >= 6) break;
+            }
+          }
+        } catch (_) {}
+        if (fotos.length >= 6) break;
+      }
+
+      if (fotos.length === 0) {
+        try {
+          const geoUrl = `https://es.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+          const res = await fetch(geoUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = Object.values(data?.query?.pages || {});
+            for (const p of pages) {
+              if (p?.thumbnail?.source) agregarFoto(p.thumbnail.source, p.title || placeName);
+              if (fotos.length >= 6) break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      return fotos;
+    }
+
+    function actualizarBotonesSeccionAvatar() {
+      const btnStory = document.getElementById('btnToggleWhereGoing');
+      const btnPhotos = document.getElementById('btnToggleMyPhotos');
+      const storyDrawer = document.getElementById('avatarStoryDrawer');
+      const photosDrawer = document.getElementById('avatarPhotosDrawer');
+
+      if (btnStory) btnStory.classList.toggle('is-active', activeAvatarSection === 'story');
+      if (btnPhotos) btnPhotos.classList.toggle('is-active', activeAvatarSection === 'photos');
+      if (storyDrawer) storyDrawer.classList.toggle('open', activeAvatarSection === 'story');
+      if (photosDrawer) photosDrawer.classList.toggle('open', activeAvatarSection === 'photos');
+    }
+
+    function cerrarSeccionAvatar() {
+      activeAvatarSection = null;
+      actualizarBotonesSeccionAvatar();
+    }
+
+    async function toggleSeccionAvatar(section) {
+      if (activeAvatarSection === section) {
+        cerrarSeccionAvatar();
+        return;
+      }
+      activeAvatarSection = section;
+      actualizarBotonesSeccionAvatar();
+
+      const drawer = section === 'story'
+        ? document.getElementById('avatarStoryDrawer')
+        : document.getElementById('avatarPhotosDrawer');
+      if (drawer) drawer.scrollTop = 0;
+
+      if (section === 'story') await cargarHistoriaEnTarjeta(false);
+      else if (section === 'photos') await cargarFotosEnTarjeta(false);
+    }
+
+    async function cargarFotosEnTarjeta(forceRefresh) {
+      const pos = obtenerCoordenadasActualesAvatar();
+      const type = obtenerTipoAvatarActivoEnMapa();
+      const nombreAvatar = obtenerNombreAvatar(type);
+
+      document.getElementById('placePhotosTitle').textContent = `🖼️ Mis fotos · ${nombreAvatar}`;
+      document.getElementById('placePhotosSub').textContent = forceRefresh ? 'Actualizando imágenes del lugar...' : 'Buscando imágenes del lugar...';
+      document.getElementById('placePhotosGrid').innerHTML = '<div class="place-photo-caption">Cargando fotos del recorrido...</div>';
+
+      const lugar = await detectarCiudadOPuebloActual(pos.lat, pos.lng);
+      const etiquetaLugar = lugar.name
+        ? (lugar.region ? `${lugar.name} (${lugar.region})` : lugar.name)
+        : 'Zona en ruta';
+      document.getElementById('placePhotosSub').textContent = etiquetaLugar;
+
+      const fotos = await buscarFotosLugarEnWikipedia(lugar.name, lugar.region, pos.lat, pos.lng);
+      const grid = document.getElementById('placePhotosGrid');
+
+      if (!fotos || fotos.length === 0) {
+        grid.innerHTML = `<div class="place-photo-caption">No hay fotos disponibles para ${escapeHtml(etiquetaLugar)} en este momento.</div>`;
+        return;
+      }
+
+      grid.innerHTML = fotos.map(f => `
+        <div class="place-photo-card">
+          <img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.caption)}" loading="lazy" onerror="this.parentElement.style.display='none'" />
+          <div class="place-photo-caption">${escapeHtml(f.caption)}</div>
+        </div>
+      `).join('');
+    }
+
     function dividirEnParrafos(texto) {
       if (!texto) return [];
       const oraciones = texto.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [texto];
@@ -1286,17 +1502,16 @@
       return parrafos;
     }
 
-    async function abrirHistoriaPorDondeVoy() {
+    async function cargarHistoriaEnTarjeta(forceRefresh) {
       const pos = obtenerCoordenadasActualesAvatar();
       const type = obtenerTipoAvatarActivoEnMapa();
       const nombreAvatar = obtenerNombreAvatar(type);
 
       document.getElementById('placeStoryTitle').textContent = `📜 Por dónde voy · ${nombreAvatar}`;
-      document.getElementById('placeStorySub').textContent = 'Identificando la ciudad o pueblo del recorrido...';
-      document.getElementById('placeStoryBadge').textContent = '📖 Consultando Wikipedia';
+      document.getElementById('placeStorySub').textContent = forceRefresh ? 'Actualizando ubicación e historia...' : 'Identificando la ciudad o pueblo del recorrido...';
+      document.getElementById('placeStoryBadge').textContent = '📖 Historia local';
       document.getElementById('placeStoryBox').innerHTML = '<p>Buscando el lugar por donde pasa el recorrido y cargando su historia...</p>';
       document.getElementById('placeStoryCoords').textContent = `📍 ${pos.lat.toFixed(5)}° N, ${pos.lng.toFixed(5)}° E`;
-      abrirModal('placeStoryModal');
 
       const lugar = await detectarCiudadOPuebloActual(pos.lat, pos.lng);
       const etiquetaLugar = lugar.name
@@ -1310,7 +1525,7 @@
       const boxEl = document.getElementById('placeStoryBox');
 
       if (!wiki || !wiki.extract) {
-        boxEl.innerHTML = `<p>En este tramo del camino cerca de ${escapeHtml(etiquetaLugar)} no se encontró un resumen enciclopédico disponible en este momento.</p>`;
+        boxEl.innerHTML = `<p>En este tramo del camino cerca de ${escapeHtml(etiquetaLugar)} no se encontró un resumen disponible en este momento.</p>`;
         return;
       }
 
@@ -1342,6 +1557,7 @@
       }
 
       document.getElementById('avatarModalBody').textContent = pool[idx];
+      cerrarSeccionAvatar();
       abrirModal('avatarMessageModal');
     }
 
@@ -1681,23 +1897,37 @@
     const AEROPUERTOS_CENTROS = { ALL: { center: [-3.7038, 40.4168], zoom: 5.3 } };
     AEROPUERTOS_ESPANA.forEach(a => { AEROPUERTOS_CENTROS[a.code] = { center: a.center, zoom: a.zoom }; });
 
+    function leerAeropuertoGuardado() {
+      try {
+        const saved = localStorage.getItem(AIRPORT_FILTER_STORAGE_KEY);
+        if (saved && Object.prototype.hasOwnProperty.call(AEROPUERTOS_CENTROS, saved)) return saved;
+      } catch (_) {}
+      return 'ALL';
+    }
+    function guardarAeropuertoSeleccionado(code) {
+      try { localStorage.setItem(AIRPORT_FILTER_STORAGE_KEY, code); } catch (_) {}
+    }
+
     function poblarSelectoresAeropuertos() {
       const filterEl = document.getElementById('airportFilter');
       const formEl = document.getElementById('spotAirport');
-      filterEl.innerHTML = '<option value="ALL" selected>🌍 Toda España</option>';
+      const savedCode = leerAeropuertoGuardado();
+      filterEl.innerHTML = '<option value="ALL">🌍 Toda España</option>';
       formEl.innerHTML = '';
       AEROPUERTOS_ESPANA.forEach(a => {
         const optFilter = document.createElement('option'); optFilter.value = a.code; optFilter.textContent = a.label; filterEl.appendChild(optFilter);
-        const optForm = document.createElement('option'); optForm.value = a.code; optForm.textContent = a.label; if (a.code === 'LEBL') optForm.selected = true; formEl.appendChild(optForm);
+        const optForm = document.createElement('option'); optForm.value = a.code; optForm.textContent = a.label; if (a.code === (savedCode !== 'ALL' ? savedCode : 'LEBL')) optForm.selected = true; formEl.appendChild(optForm);
       });
+      filterEl.value = savedCode;
     }
     poblarSelectoresAeropuertos();
 
+    const initialAirportTarget = AEROPUERTOS_CENTROS[leerAeropuertoGuardado()] || AEROPUERTOS_CENTROS.ALL;
     const map = new mapboxgl.Map({
       container: 'map',
       style: 'mapbox://styles/mapbox/outdoors-v12',
-      center: AEROPUERTOS_CENTROS.ALL.center,
-      zoom: AEROPUERTOS_CENTROS.ALL.zoom,
+      center: initialAirportTarget.center,
+      zoom: initialAirportTarget.zoom,
       pitch: 0, bearing: 0
     });
 
@@ -1866,11 +2096,9 @@
           document.getElementById('wxPressure').textContent = `${Math.round(cur.surface_pressure)} hPa`;
           document.getElementById('wxRain').textContent = `${cur.precipitation.toFixed(1)} mm/h`;
         }
-      } catch (_) {}
-      try {
-        const resM = await fetch(`https://aviationweather.gov/api/data/metar?ids=${encodeURIComponent(airport.code)}&format=raw`);
-        document.getElementById('wxMetarText').textContent = resM.ok ? ((await resM.text()).trim() || 'No disponible') : 'No disponible';
-      } catch (_) { document.getElementById('wxMetarText').textContent = 'No disponible'; }
+      } catch (_) {
+        document.getElementById('wxConditionBanner').textContent = 'No se pudieron obtener los datos meteorológicos.';
+      }
     }
     function renderizarMarcadoresMeteorologicos() {
       weatherMarkers.forEach(m => m.remove()); weatherMarkers = [];
@@ -1921,7 +2149,7 @@
     function mostrarToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200); }
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function abrirModal(id) { document.getElementById(id).classList.add('open'); if (id === 'formSpotModal') renderizarPasoWizard(currentWizardStep); }
-    function cerrarModal(id) { const el = document.getElementById(id); el.classList.remove('open', 'preview-cone-step'); if (id === 'formSpotModal') renderizarConosVision(approvedSpots); }
+    function cerrarModal(id) { const el = document.getElementById(id); el.classList.remove('open', 'preview-cone-step'); if (id === 'formSpotModal') renderizarConosVision(approvedSpots); if (id === 'avatarMessageModal') cerrarSeccionAvatar(); }
     function cerrarSiFondo(e, id) { if (e.target && e.target.id === id) cerrarModal(id); }
     function setPickingBanner(text, active) { const el = document.getElementById('bottomHint'); el.textContent = text; el.classList.toggle('show', Boolean(active)); el.classList.toggle('picking', Boolean(active)); }
     function solicitarAdvertenciaAntesDeAnadir() { if (addSpotButtonEnabled) abrirModal('responsibilityModal'); }
@@ -1969,6 +2197,7 @@
     }
     function filtrarAeropuerto() {
       const code = document.getElementById('airportFilter').value;
+      guardarAeropuertoSeleccionado(code);
       const target = AEROPUERTOS_CENTROS[code] || AEROPUERTOS_CENTROS.ALL;
       map.flyTo({ center: target.center, zoom: target.zoom, pitch: 0 });
       renderizarMarcadoresAprobados(); renderizarConosVision(approvedSpots); renderizarMarcadoresServicios(); renderizarMarcadoresMeteorologicos(); actualizarHudSolarFijo();
