@@ -423,10 +423,15 @@
       transform-origin: center center;
       transition: transform 0.16s ease;
     }
+    .public-avatar-stage.is-sleigh-rig {
+      width: 68px;
+      height: 30px;
+    }
     .public-avatar-marker:hover .public-avatar-stage {
       transform: scale(calc(var(--avatar-zoom-scale, 0.85) * 1.12));
     }
-    .public-avatar-stage.flip-x svg.char-facing {
+    .public-avatar-stage.flip-x svg.char-facing,
+    .public-avatar-stage.flip-x svg.sleigh-rig-facing {
       transform: scaleX(-1);
     }
     .public-avatar-stage.is-flying svg.plane-facing {
@@ -445,6 +450,18 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-1.2px); }
     }
+    @keyframes reindeerGallopA {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes reindeerGallopB {
+      0%, 100% { transform: rotate(16deg); }
+      50% { transform: rotate(-16deg); }
+    }
+    @keyframes sleighFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.5px); }
+    }
     .public-avatar-stage.is-walking .leg-front {
       transform-box: fill-box;
       transform-origin: top center;
@@ -460,6 +477,21 @@
       transform-origin: bottom center;
       animation: walkBodyBob 0.26s ease-in-out infinite;
     }
+    .public-avatar-stage.is-walking .reindeer-leg-a {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: reindeerGallopA 0.34s ease-in-out infinite;
+    }
+    .public-avatar-stage.is-walking .reindeer-leg-b {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: reindeerGallopB 0.34s ease-in-out infinite;
+    }
+    .public-avatar-stage.is-walking .sleigh-glide {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sleighFloat 0.9s ease-in-out infinite;
+    }
 
     .avatar-msg-box {
       background: #171e2c;
@@ -472,6 +504,13 @@
       font-size: 12px;
       color: #f1f5f9;
       line-height: 1.5;
+    }
+    .avatar-msg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .avatar-msg-tag {
       display: inline-flex;
@@ -489,6 +528,90 @@
       border-color: rgba(251, 191, 36, 0.55);
       color: #fde68a;
     }
+    .avatar-gear-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #33425e;
+      color: #cbd5e1;
+    }
+    .avatar-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #101622;
+      border: 1px solid #27344b;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .avatar-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+    .avatar-progress-track {
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .avatar-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .avatar-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .avatar-telemetry-cell {
+      background: #101622;
+      border: 1px solid #243147;
+      border-radius: 8px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .avatar-telemetry-label {
+      font-size: 9px;
+      color: #94a3b8;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .avatar-telemetry-val {
+      font-size: 10px;
+      color: #f8fafc;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .avatar-quote-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .avatar-quote-row p {
+      flex: 1 1 auto;
+      margin: 0;
+    }
     .avatar-portrait-frame {
       width: 100%;
       height: 148px;
@@ -503,7 +626,7 @@
     }
     .avatar-portrait-frame svg {
       width: 100%;
-      max-width: 240px;
+      max-width: 340px;
       height: 132px;
       display: block;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
@@ -789,9 +912,39 @@
         <button type="button" class="close-btn" onclick="cerrarModal('avatarMessageModal')">✕</button>
       </div>
       <div class="avatar-msg-box">
-        <span id="avatarModalTag" class="avatar-msg-tag xmas">🎄 Navidad &amp; Aviación</span>
+        <div class="avatar-msg-top">
+          <span id="avatarModalTag" class="avatar-msg-tag xmas">🎄 Navidad &amp; Aviación</span>
+          <span id="avatarGearChip" class="avatar-gear-chip">📷 100-400mm · CPL</span>
+        </div>
+        <div class="avatar-progress-wrap">
+          <div class="avatar-progress-meta">
+            <span id="avatarProgressText">Tramo: 0% · -- km restantes</span>
+            <span id="avatarEtaText">ETA --</span>
+          </div>
+          <div class="avatar-progress-track">
+            <div id="avatarProgressFill" class="avatar-progress-fill"></div>
+          </div>
+        </div>
+        <div class="avatar-telemetry-grid">
+          <div class="avatar-telemetry-cell">
+            <span id="avatarNextLabel" class="avatar-telemetry-label">⏭️ Próxima</span>
+            <span id="avatarNextVal" class="avatar-telemetry-val">--</span>
+          </div>
+          <div class="avatar-telemetry-cell">
+            <span class="avatar-telemetry-label">📍 Spot más cerca</span>
+            <span id="avatarNearestSpotVal" class="avatar-telemetry-val">--</span>
+          </div>
+          <div class="avatar-telemetry-cell">
+            <span class="avatar-telemetry-label">☀️ Luz actual</span>
+            <span id="avatarLightVal" class="avatar-telemetry-val">--</span>
+          </div>
+        </div>
         <div id="avatarModalPortrait" class="avatar-portrait-frame"></div>
-        <p id="avatarModalBody"></p>
+        <div class="avatar-quote-row">
+          <p id="avatarModalBody"></p>
+          <button type="button" class="small-btn" onclick="rotarMensajeAvatarEnModal()" title="Cambiar frase">🔄</button>
+        </div>
+        <div id="avatarLogbookSub" class="modal-sub">Bitácora: 0 tramos completados en esta sesión</div>
       </div>
       <div class="action-row">
         <button id="btnToggleWhereGoing" type="button" class="btn-where-going" onclick="toggleSeccionAvatar('story')">📜 Por dónde voy</button>
@@ -1194,9 +1347,16 @@
     ];
 
     const MENSAJES_SPOTTER_SOLITARIO = [
-      '¡Hola! Soy EL spotters solitario: recorriendo toda España con la cámara lista para cazar despegues y aproximaciones con buena luz.',
+      '¡Hola! SOY SPOTTY: recorriendo toda España con la cámara lista para cazar despegues y aproximaciones con buena luz.',
       'En ruta por toda España con la cámara al hombro: atento al viento, a la dirección del sol y a cada rincón donde un avión cruzando el cielo merezca una buena foto.',
       '¡Qué tal, spotter! Viajando por toda la geografía española para fotografiar aviación y compartir encuadres limpios en cada tramo del camino.'
+    ];
+
+    const EQUIPO_SPOTTY = [
+      '📷 100-400mm · CPL',
+      '🔭 150-600mm · ND8',
+      '🎒 70-200mm · 2x TC',
+      '📡 ADS-B · Batería extra'
     ];
 
     let publicAvatarConfig = { ...DEFAULT_AVATAR_CFG };
@@ -1208,6 +1368,10 @@
     let avatarAnimId = null;
     let activeAvatarSection = null;
     let lastFlightTriviaText = '';
+    let avatarModalQuoteOffset = 0;
+    let avatarTelemetryTimer = null;
+    let sessionCompletedLegs = 0;
+    let lastTrackedLegKey = '';
 
     function obtenerVelocidadEfectivaKmh(stateObj = avatarState) {
       if (stateObj && stateObj.mode === 'flight') return FLIGHT_SPEED_KMH;
@@ -1287,10 +1451,10 @@
 
     function obtenerNombreAvatar(type) {
       if (type === 'santa') return 'Sata Spotters';
-      if (type === 'camara') return 'EL spotters solitario';
+      if (type === 'camara') return 'SPOTTY';
       if (type === 'telescopio') return 'Spotter Prismáticos';
       if (type === 'piloto') return 'Piloto Spotter';
-      return 'EL spotters solitario';
+      return 'SPOTTY';
     }
 
     function obtenerTipoAvatarActivoEnMapa() {
@@ -1313,6 +1477,107 @@
         return { lng: pos.lng, lat: pos.lat };
       }
       return { lng: -3.7038, lat: 40.4168 };
+    }
+
+    function formatearEtaCorta(segundos) {
+      const s = Math.max(0, Math.round(segundos));
+      if (s < 60) return `${s} s`;
+      const mins = Math.round(s / 60);
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m > 0 ? `${h} h ${m} min` : `${h} h`;
+    }
+
+    function obtenerProximaParadaTexto() {
+      const queue = Array.isArray(publicAvatarConfig.routeQueue) ? publicAvatarConfig.routeQueue : [];
+      if (queue.length > 0 && avatarState && typeof avatarState.queueIndex === 'number') {
+        const nextItem = queue[avatarState.queueIndex + 1];
+        if (nextItem && nextItem.to) {
+          const aero = buscarAeropuertoPorCodigo(nextItem.to);
+          return aero ? aero.code : nextItem.to;
+        }
+      }
+      if (avatarState && avatarState.mode === 'flight') return 'Ruta carretera';
+      return 'Escala / Enlace';
+    }
+
+    function obtenerSpotMasCercanoTexto(lat, lng) {
+      if (!Array.isArray(approvedSpots) || approvedSpots.length === 0) return 'Sin datos';
+      let best = null;
+      for (const s of approvedSpots) {
+        if (typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
+        const d = calcularDistanciaMetros(lat, lng, s.lat, s.lng);
+        if (!best || d < best.d) best = { d, title: s.title || 'Spot' };
+      }
+      if (!best) return 'Sin datos';
+      const km = best.d / 1000;
+      return km < 1 ? `${Math.round(best.d)} m` : `${km.toFixed(1)} km`;
+    }
+
+    function actualizarTelemetriaModalAvatar() {
+      const modal = document.getElementById('avatarMessageModal');
+      if (!modal || !modal.classList.contains('open')) return;
+
+      const type = obtenerTipoAvatarActivoEnMapa();
+      const isSanta = type === 'santa';
+      const isFlying = Boolean(avatarState && avatarState.mode === 'flight');
+      const pos = obtenerCoordenadasActualesAvatar();
+
+      const gearChip = document.getElementById('avatarGearChip');
+      if (gearChip) {
+        if (isFlying) gearChip.textContent = '✈️ FL240 · Modo vuelo';
+        else if (isSanta) gearChip.textContent = '🛷 Trineo · 4 Renos';
+        else {
+          const gIdx = Math.floor(Date.now() / 25000) % EQUIPO_SPOTTY.length;
+          gearChip.textContent = EQUIPO_SPOTTY[gIdx];
+        }
+      }
+
+      const totalMeters = Number(avatarState?.totalMeters || 0);
+      const mps = obtenerVelocidadAvatarMps(avatarState);
+      const elapsedSec = avatarState?.startTimeMs ? Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000) : 0;
+      const traveled = Math.min(totalMeters, elapsedSec * mps);
+      const remainingMeters = Math.max(0, totalMeters - traveled);
+      const pct = totalMeters > 0 ? Math.max(0, Math.min(100, Math.round((traveled / totalMeters) * 100))) : 0;
+      const etaSec = mps > 0 ? remainingMeters / mps : 0;
+
+      const fillEl = document.getElementById('avatarProgressFill');
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      const progText = document.getElementById('avatarProgressText');
+      if (progText) progText.textContent = `Tramo: ${pct}% · ${(remainingMeters / 1000).toFixed(1)} km restantes`;
+      const etaText = document.getElementById('avatarEtaText');
+      if (etaText) etaText.textContent = totalMeters > 0 ? `ETA ${formatearEtaCorta(etaSec)}` : 'ETA --';
+
+      const nextLabel = document.getElementById('avatarNextLabel');
+      const nextVal = document.getElementById('avatarNextVal');
+      if (nextLabel) nextLabel.textContent = isFlying ? '🛬 Tras aterrizar' : '⏭️ Próxima';
+      if (nextVal) nextVal.textContent = obtenerProximaParadaTexto();
+
+      const nearestEl = document.getElementById('avatarNearestSpotVal');
+      if (nearestEl) nearestEl.textContent = obtenerSpotMasCercanoTexto(pos.lat, pos.lng);
+
+      const sun = calcularPosicionSolar(pos.lat, pos.lng, new Date());
+      const lightEl = document.getElementById('avatarLightVal');
+      if (lightEl) {
+        if (sun.elevation <= 0) lightEl.textContent = '🌙 Nocturna';
+        else if (sun.elevation < 15) lightEl.textContent = `🌅 Baja (${Math.round(sun.elevation)}°)`;
+        else lightEl.textContent = `☀️ Alta (${Math.round(sun.elevation)}°)`;
+      }
+
+      const logEl = document.getElementById('avatarLogbookSub');
+      if (logEl) {
+        const histCount = Array.isArray(avatarState?.visitedLegs) ? avatarState.visitedLegs.length : 0;
+        logEl.textContent = `Bitácora: ${sessionCompletedLegs} en sesión · ${histCount} enlaces en ruta`;
+      }
+    }
+
+    function rotarMensajeAvatarEnModal() {
+      const type = obtenerTipoAvatarActivoEnMapa();
+      const pool = type === 'santa' ? MENSAJES_SANTA : MENSAJES_SPOTTER_SOLITARIO;
+      avatarModalQuoteOffset = (avatarModalQuoteOffset + 1) % pool.length;
+      const idx = (Math.floor(Date.now() / 15000) + avatarModalQuoteOffset) % pool.length;
+      document.getElementById('avatarModalBody').textContent = pool[idx];
     }
 
     function limpiarTextoSinEnlaces(texto) {
@@ -1667,6 +1932,7 @@
 
     function abrirMensajeAvatar(ev) {
       if (ev) ev.stopPropagation();
+      avatarModalQuoteOffset = 0;
       const type = obtenerTipoAvatarActivoEnMapa();
       const nombre = obtenerNombreAvatar(type);
       const isSanta = type === 'santa';
@@ -1682,16 +1948,21 @@
 
       const tagEl = document.getElementById('avatarModalTag');
       tagEl.className = `avatar-msg-tag ${isSanta ? 'xmas' : ''}`.trim();
-      tagEl.textContent = isFlying ? '✈️ En vuelo entre aeropuertos' : (isSanta ? '🎄 Navidad · Regalos de Fotografía y Aviación' : '✈️ Spotting · Fotografía y Aviación');
+      tagEl.textContent = isFlying ? '✈️ En vuelo entre aeropuertos' : (isSanta ? '🎄 Navidad · Trineo y 4 Renos' : '✈️ Spotting · Fotografía y Aviación');
 
       const portraitEl = document.getElementById('avatarModalPortrait');
       if (portraitEl) {
-        portraitEl.innerHTML = isFlying ? renderizarSvgMuñecoEnAvionLeyendo(type) : renderizarSvgAvatarPublico(type);
+        portraitEl.innerHTML = isFlying
+          ? renderizarSvgMuñecoEnAvionLeyendo(type)
+          : (isSanta ? renderizarSvgSantaConTrineoY4Renos(true) : renderizarSvgAvatarPublico(type));
       }
 
       document.getElementById('avatarModalBody').textContent = pool[idx];
       cerrarSeccionAvatar();
       abrirModal('avatarMessageModal');
+      actualizarTelemetriaModalAvatar();
+      clearInterval(avatarTelemetryTimer);
+      avatarTelemetryTimer = setInterval(actualizarTelemetriaModalAvatar, 1000);
     }
 
     function renderizarSvgMuñecoEnAvionLeyendo(type = 'camara') {
@@ -1797,41 +2068,75 @@
       `;
     }
 
-    function renderizarSvgSpotterCamara() {
+    function renderizarRenoRealista(x, y, scale = 1, isRudolph = false, legPhase = 0) {
+      const coat = isRudolph ? '#6f3e21' : '#7c4a27';
+      const coatShade = '#4e2a13';
+      const belly = '#c59b6d';
+      const nose = isRudolph ? '#ef4444' : '#1e1b18';
+      const legClsA = legPhase === 0 ? 'reindeer-leg-a' : 'reindeer-leg-b';
+      const legClsB = legPhase === 0 ? 'reindeer-leg-b' : 'reindeer-leg-a';
+
       return `
-        <svg class="char-facing" width="28" height="28" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
-          <g class="char-body-bob">
-            <ellipse cx="29" cy="54" rx="5.5" ry="7.5" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>
-            <path d="M33 41 L28 48" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
-            <g class="leg-back">
-              <path d="M46 62 L51 78 L58 78 L53 62 Z" fill="#a85527" stroke="#5c2d12" stroke-width="1.2"/>
-              <path d="M50 77 L63 77 C65 77, 65 82, 62 82 L49 82 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/>
-              <rect x="49" y="80" width="15" height="2.2" fill="#ffffff"/>
-            </g>
-            <g class="leg-front">
-              <path d="M37 62 L33 78 L41 78 L44 62 Z" fill="#c26430" stroke="#5c2d12" stroke-width="1.2"/>
-              <path d="M32 77 L46 77 C48 77, 48 82, 45 82 L30 82 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2"/>
-              <rect x="30" y="80" width="17" height="2.2" fill="#ffffff"/>
-              <path d="M36 77 L38 74 M39 77 L41 74" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
-            </g>
-            <path d="M35 52 L55 52 L56 64 L34 64 Z" fill="#b45309" stroke="#5c2d12" stroke-width="1.3"/>
-            <line x1="45" y1="53" x2="45" y2="63" stroke="#78350f" stroke-width="1.2"/>
-            <path d="M34 38 C32 43, 32 50, 34 54 L56 54 C57 49, 56 43, 53 38 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/>
-            <path d="M41 38 L37 52" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="45" cy="25" r="12.5" fill="#fed7aa" stroke="#9a5b34" stroke-width="1.2"/>
-            <path d="M32 23 C31 11, 46 8, 56 15 C59 18, 59 25, 57 31 L54 25 C51 20, 44 19, 38 22 L34 29 C32 27, 32 25, 32 23 Z" fill="#facc15" stroke="#a16207" stroke-width="1.2"/>
-            <ellipse cx="42" cy="25" rx="2.3" ry="3.2" fill="#1e293b"/>
-            <circle cx="42.7" cy="24" r="0.9" fill="#ffffff"/>
-            <ellipse cx="51" cy="25" rx="2.3" ry="3.2" fill="#1e293b"/>
-            <circle cx="51.7" cy="24" r="0.9" fill="#ffffff"/>
-            <path d="M42.5 31.5 Q46.5 35.5 50.5 31.5 Z" fill="#f87171" stroke="#7f1d1d" stroke-width="1"/>
-            <g transform="translate(45, 39)">
-              <rect x="8" y="4" width="7" height="7" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.1"/>
-              <ellipse cx="15" cy="7.5" rx="1.6" ry="3.2" fill="#60a5fa" stroke="#1e3a8b" stroke-width="0.9"/>
-              <rect x="0" y="2" width="10" height="10" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
-              <rect x="2" y="-1" width="5" height="3.5" rx="0.8" fill="#93c5fd" stroke="#0f172a" stroke-width="1"/>
-              <circle cx="1" cy="8" r="2.8" fill="#fed7aa" stroke="#9a5b34" stroke-width="1"/>
-              <circle cx="9" cy="8" r="2.8" fill="#fed7aa" stroke="#9a5b34" stroke-width="1"/>
+        <g transform="translate(${x}, ${y}) scale(${scale})">
+          <g class="${legClsB}">
+            <path d="M-12 6 L-18 20 L-22 25" fill="none" stroke="${coatShade}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 6 L16 19 L21 24" fill="none" stroke="${coatShade}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="${legClsA}">
+            <path d="M-9 7 L-11 21 L-15 26" fill="none" stroke="${coat}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 7 L19 20 L25 24" fill="none" stroke="${coat}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <ellipse cx="0" cy="2" rx="18" ry="8.5" fill="${coat}" stroke="${coatShade}" stroke-width="1.2"/>
+          <path d="M-10 6 Q0 11 11 6" fill="none" stroke="${belly}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M-18 1 L-23 -3 L-20 5 Z" fill="${coatShade}"/>
+          <path d="M11 -2 L21 -14 L27 -13 L18 4 Z" fill="${coat}" stroke="${coatShade}" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M21 -15 L31 -13 L33 -8 L24 -7 Z" fill="${coat}" stroke="${coatShade}" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M20 -15 L15 -21 M18 -18 L13 -19 M22 -16 L21 -23" fill="none" stroke="#d6c7b2" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M24 -16 L29 -23 M26 -19 L32 -20 M25 -17 L26 -25" fill="none" stroke="#e5d9c5" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="21" cy="-14" rx="4.5" ry="2.2" transform="rotate(-24 21 -14)" fill="${coatShade}"/>
+          <circle cx="26.5" cy="-12.5" r="1.2" fill="#0f172a"/>
+          <circle cx="32.5" cy="-10.5" r="${isRudolph ? '2.5' : '1.7'}" fill="${nose}"/>
+          <path d="M9 -5 L17 -1 M10 4 L15 5 M13 -4 L14 5" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="13.5" cy="-1" r="1.5" fill="#facc15"/>
+        </g>
+      `;
+    }
+
+    function renderizarSvgSantaConTrineoY4Renos(isPortrait = false) {
+      const santaInner = renderizarSvgSantaClasico()
+        .replace(/^<svg[^>]*>/i, '')
+        .replace(/<\/svg>\s*$/i, '');
+
+      const width = isPortrait ? 340 : 196;
+      const height = isPortrait ? 132 : 84;
+      const viewBox = isPortrait ? '0 0 340 132' : '0 0 260 112';
+
+      return `
+        <svg class="sleigh-rig-facing" width="${width}" height="${height}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" aria-label="Santa en trineo tirado por 4 renos">
+          <defs>
+            <linearGradient id="sleighWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+            <linearGradient id="runnerGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="50%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+          </defs>
+          <g class="sleigh-glide">
+            <path d="M126 74 L236 58 M126 76 L212 72 M126 78 L184 82" fill="none" stroke="#f8fafc" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.85"/>
+            ${renderizarRenoRealista(238, 56, 0.78, true, 0)}
+            ${renderizarRenoRealista(212, 73, 0.84, false, 1)}
+            ${renderizarRenoRealista(186, 61, 0.80, false, 1)}
+            ${renderizarRenoRealista(158, 79, 0.88, false, 0)}
+            <g transform="translate(26, 36)">
+              <g transform="translate(26, -14) scale(1.12)">${santaInner}</g>
+              <path d="M12 52 L88 52 C102 52, 112 42, 116 28 L122 30 C117 48, 105 58, 88 58 L8 58 C2 58, -2 52, 0 45 L4 45 C3 49, 6 52, 12 52 Z" fill="url(#runnerGold)" stroke="#451a03" stroke-width="1.2"/>
+              <path d="M24 52 L28 43 M82 52 L78 43" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M6 24 C10 42, 24 47, 84 47 C98 47, 106 38, 110 24 L102 24 C98 34, 92 39, 82 39 L24 39 C16 39, 13 33, 12 24 Z" fill="url(#sleighWood)" stroke="#450a0a" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M12 24 C28 28, 78 28, 106 23" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M18 42 L94 42" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
             </g>
           </g>
         </svg>
@@ -1839,7 +2144,7 @@
     }
 
     function renderizarSvgAvatarPublico(type) {
-      if (type === 'santa') return renderizarSvgSantaClasico();
+      if (type === 'santa') return renderizarSvgSantaConTrineoY4Renos(false);
       return renderizarSvgSpotterCamara();
     }
 
@@ -1849,9 +2154,12 @@
       el.className = 'public-avatar-marker';
       el.dataset.avatarType = publicAvatarConfig.avatar || 'camara';
       el.title = 'Toca para ver el mensaje';
+      const initialStageClass = (publicAvatarConfig.avatar === 'santa')
+        ? 'public-avatar-stage is-sleigh-rig is-walking'
+        : 'public-avatar-stage is-walking';
       el.innerHTML = `
         <div id="publicAvatarLabel" class="public-avatar-label">${obtenerNombreAvatar(publicAvatarConfig.avatar)}</div>
-        <div id="publicAvatarStage" class="public-avatar-stage is-walking">${renderizarSvgAvatarPublico(publicAvatarConfig.avatar)}</div>
+        <div id="publicAvatarStage" class="${initialStageClass}">${renderizarSvgAvatarPublico(publicAvatarConfig.avatar)}</div>
       `;
       el.addEventListener('click', (ev) => abrirMensajeAvatar(ev));
       const initialHub = SPAIN_ROAD_HUBS[Math.floor(Math.random() * SPAIN_ROAD_HUBS.length)];
@@ -1875,12 +2183,13 @@
       if (stage) {
         if (isFlying) {
           stage.innerHTML = renderizarSvgAvionEscala(type);
-          stage.classList.remove('is-walking', 'flip-x');
+          stage.classList.remove('is-walking', 'flip-x', 'is-sleigh-rig');
           stage.classList.add('is-flying');
           stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
         } else {
           stage.innerHTML = renderizarSvgAvatarPublico(type);
           stage.classList.remove('is-flying');
+          stage.classList.toggle('is-sleigh-rig', type === 'santa');
           stage.classList.toggle('flip-x', !publicAvatarFacingRight);
           stage.classList.add('is-walking');
         }
@@ -2103,8 +2412,13 @@
           const finishedAtMs = st.startTimeMs + ((st.totalMeters || 0) / mps) * 1000;
           const nextSt = await construirTramoDesdeConfigOHub(st, finishedAtMs);
           if (esMismoEstadoGlobal(st, nextSt)) break;
+          const currentKey = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
+          if (lastTrackedLegKey && lastTrackedLegKey !== currentKey) sessionCompletedLegs += 1;
+          lastTrackedLegKey = `${nextSt.mode}:${nextSt.fromId}->${nextSt.toId}:${nextSt.startTimeMs}`;
           st = nextSt;
         }
+        const activeKey = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
+        if (!lastTrackedLegKey) lastTrackedLegKey = activeKey;
         avatarState = st;
         actualizarAspectoAvatarPublico();
       } finally {
@@ -2494,7 +2808,16 @@
     function mostrarToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200); }
     function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function abrirModal(id) { document.getElementById(id).classList.add('open'); if (id === 'formSpotModal') renderizarPasoWizard(currentWizardStep); }
-    function cerrarModal(id) { const el = document.getElementById(id); el.classList.remove('open', 'preview-cone-step'); if (id === 'formSpotModal') renderizarConosVision(approvedSpots); if (id === 'avatarMessageModal') cerrarSeccionAvatar(); }
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('open', 'preview-cone-step');
+      if (id === 'formSpotModal') renderizarConosVision(approvedSpots);
+      if (id === 'avatarMessageModal') {
+        cerrarSeccionAvatar();
+        clearInterval(avatarTelemetryTimer);
+        avatarTelemetryTimer = null;
+      }
+    }
     function cerrarSiFondo(e, id) { if (e.target && e.target.id === id) cerrarModal(id); }
     function setPickingBanner(text, active) { const el = document.getElementById('bottomHint'); el.textContent = text; el.classList.toggle('show', Boolean(active)); el.classList.toggle('picking', Boolean(active)); }
     function solicitarAdvertenciaAntesDeAnadir() { if (addSpotButtonEnabled) abrirModal('responsibilityModal'); }
