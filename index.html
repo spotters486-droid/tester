@@ -424,8 +424,8 @@
       transition: transform 0.16s ease;
     }
     .public-avatar-stage.is-sleigh-rig {
-      width: 68px;
-      height: 30px;
+      width: 82px;
+      height: 26px;
     }
     .public-avatar-marker:hover .public-avatar-stage {
       transform: scale(calc(var(--avatar-zoom-scale, 0.85) * 1.12));
@@ -451,16 +451,16 @@
       50% { transform: translateY(-1.2px); }
     }
     @keyframes reindeerGallopA {
-      0%, 100% { transform: rotate(-16deg); }
-      50% { transform: rotate(16deg); }
+      0%, 100% { transform: rotate(-13deg); }
+      50% { transform: rotate(13deg); }
     }
     @keyframes reindeerGallopB {
-      0%, 100% { transform: rotate(16deg); }
-      50% { transform: rotate(-16deg); }
+      0%, 100% { transform: rotate(13deg); }
+      50% { transform: rotate(-13deg); }
     }
     @keyframes sleighFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-1.5px); }
+      50% { transform: translateY(-1.6px); }
     }
     .public-avatar-stage.is-walking .leg-front {
       transform-box: fill-box;
@@ -480,12 +480,12 @@
     .public-avatar-stage.is-walking .reindeer-leg-a {
       transform-box: fill-box;
       transform-origin: top center;
-      animation: reindeerGallopA 0.34s ease-in-out infinite;
+      animation: reindeerGallopA 0.36s ease-in-out infinite;
     }
     .public-avatar-stage.is-walking .reindeer-leg-b {
       transform-box: fill-box;
       transform-origin: top center;
-      animation: reindeerGallopB 0.34s ease-in-out infinite;
+      animation: reindeerGallopB 0.36s ease-in-out infinite;
     }
     .public-avatar-stage.is-walking .sleigh-glide {
       transform-box: fill-box;
@@ -614,9 +614,9 @@
     }
     .avatar-portrait-frame {
       width: 100%;
-      height: 148px;
+      height: 156px;
       border-radius: 10px;
-      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16), rgba(13, 19, 32, 0.96));
+      background: radial-gradient(circle at 50% 35%, rgba(254, 240, 138, 0.14), rgba(13, 19, 32, 0.96));
       border: 1px solid #2b3a54;
       display: flex;
       align-items: center;
@@ -626,8 +626,8 @@
     }
     .avatar-portrait-frame svg {
       width: 100%;
-      max-width: 340px;
-      height: 132px;
+      max-width: 430px;
+      height: 140px;
       display: block;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
     }
@@ -1363,6 +1363,7 @@
     let publicAvatarMarker = null;
     let publicAvatarFacingRight = true;
     let publicPlaneAngleDeg = 0;
+    let publicPlaneHeadingDeg = 0;
     let avatarState = null;
     let avatarGeneratingLeg = false;
     let avatarAnimId = null;
@@ -1388,10 +1389,29 @@
       if (!el || !map || !map.getZoom) return;
       const z = map.getZoom();
       const t = Math.max(0, Math.min(1, (z - 5.2) / 9.0));
-      const scale = (0.62 + t * 0.30).toFixed(2);
-      const opacity = (0.76 + t * 0.18).toFixed(2);
+      const scale = (0.50 + t * 0.28).toFixed(2);
+      const opacity = (0.80 + t * 0.16).toFixed(2);
       el.style.setProperty('--avatar-zoom-scale', scale);
       el.style.setProperty('--avatar-zoom-opacity', opacity);
+    }
+
+    function calcularAnguloPantallaAvion(dx, dy) {
+      // Rumbo geográfico (0° = Norte, 90° = Este) menos rotación actual del mapa (Mapbox bearing)
+      const headingDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
+      const mapBearing = (map && typeof map.getBearing === 'function') ? (map.getBearing() || 0) : 0;
+      return ((headingDeg - mapBearing) % 360 + 360) % 360;
+    }
+
+    function actualizarRotacionAvionPorGiroMapa() {
+      if (!avatarState || avatarState.mode !== 'flight') return;
+      const elapsedSec = Math.max(0, (Date.now() - (avatarState.startTimeMs || Date.now())) / 1000);
+      const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
+      publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+      publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
+      const stage = document.getElementById('publicAvatarStage');
+      if (stage && stage.classList.contains('is-flying')) {
+        stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
+      }
     }
 
     function normalizarConfigAvatar(rawVal) {
@@ -2019,125 +2039,141 @@
       `;
     }
 
-    function renderizarSvgSantaClasico() {
+    function renderizarSvgSpotterCamara() {
       return `
         <svg class="char-facing" width="28" height="28" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+          <g class="leg-back"><rect x="34" y="56" width="9" height="26" rx="4.5" fill="#1e3a8a" stroke="#0f172a" stroke-width="2.2"/><path d="M32 76 L46 76 L49 84 L31 84 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/></g>
+          <g class="leg-front"><rect x="52" y="56" width="9" height="26" rx="4.5" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.2"/><path d="M51 76 L65 76 L68 84 L50 84 Z" fill="#475569" stroke="#0f172a" stroke-width="2"/></g>
           <g class="char-body-bob">
-            <path d="M22 36 C12 34, 8 48, 12 66 C14 74, 24 76, 34 72 L38 44 Z" fill="#8b6331" stroke="#4a3114" stroke-width="1.6"/>
-            <rect x="18" y="26" width="10" height="10" rx="1.5" fill="#15803d" stroke="#fef08a" stroke-width="1"/>
-            <rect x="26" y="23" width="11" height="11" rx="1.5" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
-            <path d="M19 27 L13 17 L16 15 L22 25 Z" fill="#eab308" stroke="#713f12" stroke-width="1"/>
-            <ellipse cx="14" cy="15.5" rx="3.5" ry="2" transform="rotate(-30 14 15.5)" fill="#facc15" stroke="#713f12" stroke-width="1"/>
-            <circle cx="15" cy="31" r="3.5" fill="#166534"/>
-            <circle cx="19" cy="33" r="3.5" fill="#15803d"/>
-            <circle cx="16.5" cy="34" r="1.4" fill="#ef4444"/>
-            <circle cx="19" cy="34.5" r="1.4" fill="#ef4444"/>
-            <g class="leg-back">
-              <path d="M49 62 L52 79 L62 79 L59 62 Z" fill="#b91c1c"/>
-              <rect x="49" y="61" width="11" height="5" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
-              <path d="M51 66 L60 66 L62 84 L48 84 L49 78 L51 78 Z" fill="#5c3a21" stroke="#2c1a0e" stroke-width="1.2"/>
-              <rect x="50" y="75" width="10" height="2.5" fill="#eab308"/>
-            </g>
-            <g class="leg-front">
-              <path d="M36 62 L33 79 L44 79 L46 62 Z" fill="#dc2626"/>
-              <rect x="33" y="61" width="12" height="5" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
-              <path d="M33 66 L44 66 L45 84 L29 84 L30 78 L33 78 Z" fill="#6b4423" stroke="#2c1a0e" stroke-width="1.2"/>
-              <rect x="32" y="75" width="12" height="2.5" fill="#eab308"/>
-            </g>
-            <path d="M31 35 C27 42, 26 56, 30 65 L62 65 C65 56, 63 42, 57 35 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.4"/>
-            <rect x="29" y="61" width="34" height="5" rx="2" fill="#f8fafc"/>
-            <rect x="44" y="36" width="4.5" height="26" rx="1.5" fill="#f8fafc"/>
-            <rect x="29" y="48" width="34" height="6" fill="#1e293b"/>
-            <rect x="43" y="47" width="8" height="8" rx="1.2" fill="none" stroke="#facc15" stroke-width="2"/>
-            <path d="M55 39 L65 44 L61 52" fill="none" stroke="#dc2626" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="61" y="43" width="6" height="5" rx="1.5" fill="#f8fafc"/>
-            <rect x="59" y="34" width="11" height="9" rx="1" fill="#15803d" stroke="#052e16" stroke-width="1"/>
-            <rect x="62" y="41" width="12" height="10" rx="1" fill="#d97706" stroke="#78350f" stroke-width="1"/>
-            <circle cx="62" cy="49" r="3.5" fill="#5c3a21"/>
-            <path d="M33 39 L26 43" fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round"/>
-            <circle cx="25" cy="43" r="3.5" fill="#5c3a21"/>
-            <circle cx="45" cy="24" r="9.5" fill="#fed7aa"/>
-            <circle cx="48.5" cy="23" r="1.3" fill="#1e293b"/>
-            <circle cx="48.5" cy="25.5" r="2.2" fill="#f87171"/>
-            <path d="M36 25 C34 33, 39 40, 46 40 C53 40, 56 33, 54 25 C51 28, 48 27, 46 26 C44 27, 40 28, 36 25 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-            <path d="M34 19 C35 8, 52 6, 61 17 L56 20 C50 13, 40 13, 35 20 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>
-            <rect x="33" y="17" width="24" height="4.5" rx="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-            <circle cx="62" cy="18" r="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+            <rect x="28" y="34" width="38" height="28" rx="12" fill="#2563eb" stroke="#0f172a" stroke-width="2.4"/>
+            <path d="M40 34 L47 59 L54 34 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+            <path d="M31 37 L53 56" stroke="#facc15" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="47" cy="22" r="14" fill="#fed7aa" stroke="#0f172a" stroke-width="2.4"/>
+            <path d="M33 20 C34 8, 60 8, 61 20 Z" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+            <path d="M42 12 L68 12 C72 12, 73 16, 68 17 L42 17 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="52" cy="22" r="2.1" fill="#0f172a"/><circle cx="53" cy="21.2" r="0.7" fill="#ffffff"/>
+            <path d="M49 28 Q53 31 57 28" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="44" y="42" width="26" height="16" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="59" cy="50" r="5.5" fill="#0284c7" stroke="#e2e8f0" stroke-width="1.8"/>
+            <circle cx="59" cy="50" r="2.2" fill="#0f172a"/><rect x="64" y="38" width="5" height="4" rx="1" fill="#ef4444"/>
           </g>
         </svg>
       `;
     }
 
-    function renderizarRenoRealista(x, y, scale = 1, isRudolph = false, legPhase = 0) {
-      const coat = isRudolph ? '#6f3e21' : '#7c4a27';
-      const coatShade = '#4e2a13';
-      const belly = '#c59b6d';
-      const nose = isRudolph ? '#ef4444' : '#1e1b18';
-      const legClsA = legPhase === 0 ? 'reindeer-leg-a' : 'reindeer-leg-b';
-      const legClsB = legPhase === 0 ? 'reindeer-leg-b' : 'reindeer-leg-a';
+    function renderizarRenoIlustracion(x, y, scale, isRudolph, legPhase, antlersStyle = 0) {
+      const coat = isRudolph ? '#be6b2a' : '#c87330';
+      const coatLight = '#df904b';
+      const coatDark = '#7c3f14';
+      const belly = '#f4d3a1';
+      const harness = '#d91c24';
+      const harnessGold = '#facc15';
+      const nose = isRudolph ? '#ff2a2a' : '#261a14';
+      const clsA = legPhase === 0 ? 'reindeer-leg-a' : 'reindeer-leg-b';
+      const clsB = legPhase === 0 ? 'reindeer-leg-b' : 'reindeer-leg-a';
+
+      const antlers = antlersStyle === 0
+        ? `<path d="M22 -24 C17 -35, 11 -40, 6 -44 M17 -34 L12 -46 M21 -38 L25 -49 M25 -26 C31 -37, 38 -43, 44 -46 M32 -37 L38 -49 M36 -40 L45 -38" fill="none" stroke="#5c361d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<path d="M21 -24 C15 -34, 9 -39, 4 -42 M16 -33 L13 -45 M20 -37 L27 -47 M25 -25 C31 -35, 39 -41, 46 -43 M33 -35 L40 -47 M37 -39 L47 -36" fill="none" stroke="#4f2d17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 
       return `
         <g transform="translate(${x}, ${y}) scale(${scale})">
-          <g class="${legClsB}">
-            <path d="M-12 6 L-18 20 L-22 25" fill="none" stroke="${coatShade}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M10 6 L16 19 L21 24" fill="none" stroke="${coatShade}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="${clsB}">
+            <path d="M-24 12 L-38 28 L-46 37" fill="none" stroke="${coatDark}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 11 L30 27 L39 36" fill="none" stroke="${coatDark}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-44 35 L-49 41 M37 34 L42 40" stroke="#2d1a10" stroke-width="5.2" stroke-linecap="round"/>
           </g>
-          <g class="${legClsA}">
-            <path d="M-9 7 L-11 21 L-15 26" fill="none" stroke="${coat}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 7 L19 20 L25 24" fill="none" stroke="${coat}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="${clsA}">
+            <path d="M-18 14 L-26 32 L-36 42" fill="none" stroke="${coat}" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 13 L38 29 L48 37" fill="none" stroke="${coat}" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-34 40 L-40 46 M46 35 L52 41" stroke="#3b2214" stroke-width="5.8" stroke-linecap="round"/>
           </g>
-          <ellipse cx="0" cy="2" rx="18" ry="8.5" fill="${coat}" stroke="${coatShade}" stroke-width="1.2"/>
-          <path d="M-10 6 Q0 11 11 6" fill="none" stroke="${belly}" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M-18 1 L-23 -3 L-20 5 Z" fill="${coatShade}"/>
-          <path d="M11 -2 L21 -14 L27 -13 L18 4 Z" fill="${coat}" stroke="${coatShade}" stroke-width="1.1" stroke-linejoin="round"/>
-          <path d="M21 -15 L31 -13 L33 -8 L24 -7 Z" fill="${coat}" stroke="${coatShade}" stroke-width="1.1" stroke-linejoin="round"/>
-          <path d="M20 -15 L15 -21 M18 -18 L13 -19 M22 -16 L21 -23" fill="none" stroke="#d6c7b2" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M24 -16 L29 -23 M26 -19 L32 -20 M25 -17 L26 -25" fill="none" stroke="#e5d9c5" stroke-width="1.6" stroke-linecap="round"/>
-          <ellipse cx="21" cy="-14" rx="4.5" ry="2.2" transform="rotate(-24 21 -14)" fill="${coatShade}"/>
-          <circle cx="26.5" cy="-12.5" r="1.2" fill="#0f172a"/>
-          <circle cx="32.5" cy="-10.5" r="${isRudolph ? '2.5' : '1.7'}" fill="${nose}"/>
-          <path d="M9 -5 L17 -1 M10 4 L15 5 M13 -4 L14 5" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
-          <circle cx="13.5" cy="-1" r="1.5" fill="#facc15"/>
+          <path d="M-33 -2 C-39 -8, -42 -12, -37 -14 C-32 -12, -29 -5, -27 1 Z" fill="${coatDark}"/>
+          <path d="M-34 2 C-34 -16, -12 -21, 10 -18 C25 -16, 33 -8, 33 4 C33 17, 18 23, 0 22 C-18 21, -33 15, -34 2 Z" fill="${coat}" stroke="${coatDark}" stroke-width="2.2"/>
+          <path d="M-24 12 C-10 21, 10 21, 23 13" fill="none" stroke="${belly}" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="-18" cy="-4" r="2.2" fill="#fff7ed" opacity="0.88"/>
+          <circle cx="-10" cy="-8" r="1.8" fill="#fff7ed" opacity="0.85"/>
+          <circle cx="-4" cy="-2" r="2.3" fill="#fff7ed" opacity="0.88"/>
+          <circle cx="4" cy="-6" r="1.7" fill="#fff7ed" opacity="0.82"/>
+          <circle cx="-13" cy="4" r="1.6" fill="#fff7ed" opacity="0.8"/>
+          <path d="M12 -9 L26 -28 L38 -25 L29 8 Z" fill="${coat}" stroke="${coatDark}" stroke-width="2.2" stroke-linejoin="round"/>
+          ${antlers}
+          <path d="M23 -28 C29 -34, 37 -33, 39 -27 C36 -23, 30 -23, 25 -24 Z" fill="${coatDark}"/>
+          <path d="M26 -28 L45 -24 C50 -22, 52 -16, 48 -12 L34 -11 Z" fill="${coatLight}" stroke="${coatDark}" stroke-width="2.1" stroke-linejoin="round"/>
+          <ellipse cx="36" cy="-20" rx="5.6" ry="6.4" fill="#ffffff"/>
+          <ellipse cx="37.5" cy="-20" rx="3.8" ry="4.8" fill="#1d70b8"/>
+          <circle cx="38.5" cy="-22.2" r="1.8" fill="#ffffff"/>
+          <circle cx="49.5" cy="-16.5" r="${isRudolph ? '4.8' : '3.4'}" fill="${nose}" stroke="${isRudolph ? '#991b1b' : '#120c09'}" stroke-width="1.2"/>
+          ${isRudolph ? '<circle cx="48" cy="-18" r="1.5" fill="#fecaca"/>' : ''}
+          <path d="M14 -14 L29 -10 L32 10 L17 15 Z" fill="none" stroke="${harness}" stroke-width="5.2" stroke-linejoin="round"/>
+          <path d="M17 -13 L29 11" fill="none" stroke="${harness}" stroke-width="4.4"/>
+          <circle cx="24" cy="-3" r="2.2" fill="${harnessGold}"/>
+          <circle cx="25" cy="5" r="2.2" fill="${harnessGold}"/>
+          <circle cx="21" cy="12" r="2.2" fill="${harnessGold}"/>
+        </g>
+      `;
+    }
+
+    function renderizarSantaEnTrineoIlustracion() {
+      return `
+        <g transform="translate(16, 48)">
+          <path d="M22 106 L186 106 C216 106, 234 92, 244 64 L256 68 C243 102, 222 118, 186 118 L14 118 C-2 118, -10 108, -10 92 L2 92 C2 101, 9 106, 22 106 Z" fill="url(#goldRunnerGrad)" stroke="#7c4a03" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M46 106 L58 88 M174 106 L164 88" stroke="#eab308" stroke-width="6" stroke-linecap="round"/>
+          <path d="M78 118 C78 106, 98 106, 98 118 M112 118 C112 106, 132 106, 132 118" fill="none" stroke="#facc15" stroke-width="4.2"/>
+          <path d="M6 44 C14 82, 44 94, 180 94 C214 94, 234 76, 242 44 L222 44 C214 64, 198 74, 174 74 L58 74 C38 74, 30 62, 26 44 Z" fill="url(#sleighRedGrad)" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M4 42 C38 62, 174 64, 232 42 C238 40, 242 45, 237 50 C212 64, 172 70, 124 70 C74 70, 34 62, 4 49 Z" fill="url(#goldTrimGrad)" stroke="#854d0e" stroke-width="1.8"/>
+          <path d="M78 54 C88 38, 118 38, 126 58 L78 58 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.8"/>
+          <path d="M118 40 C132 32, 154 38, 158 58 L120 58 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.8"/>
+          <path d="M150 42 C164 36, 186 42, 194 60 L154 60 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8"/>
+          <path d="M154 60 L168 72 L186 72 L178 54 Z" fill="#15803d" stroke="#052e16" stroke-width="1.6"/>
+
+          <path d="M92 62 L100 28 C102 18, 116 14, 130 18 L138 62 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M98 28 L132 28" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M94 48 L136 48" stroke="#1e293b" stroke-width="6.5"/>
+          <rect x="111" y="44" width="11" height="9" rx="1.5" fill="none" stroke="#facc15" stroke-width="2.4"/>
+          <path d="M130 24 L162 38 L156 48" fill="none" stroke="#dc2626" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="157" cy="45" r="6.8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.8"/>
+          <path d="M118 10 C118 0, 133 0, 134 11 C135 18, 129 22, 123 21 Z" fill="#fed7aa" stroke="#9a5b34" stroke-width="1.6"/>
+          <path d="M130 11 L135 13 L130 15" fill="#fed7aa" stroke="#9a5b34" stroke-width="1.3"/>
+          <path d="M124 9 Q127 7 130 9" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M118 13 C110 22, 112 40, 126 44 C136 46, 141 34, 136 21 C131 20, 127 19, 118 13 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+          <path d="M113 8 C115 -10, 135 -14, 151 0 L144 6 C134 -3, 122 -2, 116 10 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.8"/>
+          <rect x="112" y="5" width="32" height="6.5" rx="3.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <circle cx="153" cy="3" r="6.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         </g>
       `;
     }
 
     function renderizarSvgSantaConTrineoY4Renos(isPortrait = false) {
-      const santaInner = renderizarSvgSantaClasico()
-        .replace(/^<svg[^>]*>/i, '')
-        .replace(/<\/svg>\s*$/i, '');
-
-      const width = isPortrait ? 340 : 196;
-      const height = isPortrait ? 132 : 84;
-      const viewBox = isPortrait ? '0 0 340 132' : '0 0 260 112';
+      const width = isPortrait ? 430 : 165;
+      const height = isPortrait ? 140 : 52;
 
       return `
-        <svg class="sleigh-rig-facing" width="${width}" height="${height}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" aria-label="Santa en trineo tirado por 4 renos">
+        <svg class="sleigh-rig-facing" width="${width}" height="${height}" viewBox="0 0 660 195" xmlns="http://www.w3.org/2000/svg" aria-label="Santa en trineo tirado por 4 renos por delante">
           <defs>
-            <linearGradient id="sleighWood" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#dc2626"/>
-              <stop offset="100%" stop-color="#7f1d1d"/>
+            <linearGradient id="sleighRedGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="55%" stop-color="#b91c1c"/>
+              <stop offset="100%" stop-color="#6b0f0f"/>
             </linearGradient>
-            <linearGradient id="runnerGold" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#b45309"/>
-              <stop offset="50%" stop-color="#fde047"/>
-              <stop offset="100%" stop-color="#92400e"/>
+            <linearGradient id="goldRunnerGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ca8a04"/>
+              <stop offset="50%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#a16207"/>
+            </linearGradient>
+            <linearGradient id="goldTrimGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#854d0e"/>
             </linearGradient>
           </defs>
           <g class="sleigh-glide">
-            <path d="M126 74 L236 58 M126 76 L212 72 M126 78 L184 82" fill="none" stroke="#f8fafc" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.85"/>
-            ${renderizarRenoRealista(238, 56, 0.78, true, 0)}
-            ${renderizarRenoRealista(212, 73, 0.84, false, 1)}
-            ${renderizarRenoRealista(186, 61, 0.80, false, 1)}
-            ${renderizarRenoRealista(158, 79, 0.88, false, 0)}
-            <g transform="translate(26, 36)">
-              <g transform="translate(26, -14) scale(1.12)">${santaInner}</g>
-              <path d="M12 52 L88 52 C102 52, 112 42, 116 28 L122 30 C117 48, 105 58, 88 58 L8 58 C2 58, -2 52, 0 45 L4 45 C3 49, 6 52, 12 52 Z" fill="url(#runnerGold)" stroke="#451a03" stroke-width="1.2"/>
-              <path d="M24 52 L28 43 M82 52 L78 43" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M6 24 C10 42, 24 47, 84 47 C98 47, 106 38, 110 24 L102 24 C98 34, 92 39, 82 39 L24 39 C16 39, 13 33, 12 24 Z" fill="url(#sleighWood)" stroke="#450a0a" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M12 24 C28 28, 78 28, 106 23" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M18 42 L94 42" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
-            </g>
+            <path d="M173 93 L598 99 M173 98 L518 118 M173 102 L428 84 M173 105 L348 108" fill="none" stroke="#452715" stroke-width="2.5" opacity="0.88"/>
+            ${renderizarSantaEnTrineoIlustracion()}
+            ${renderizarRenoIlustracion(348, 108, 0.88, false, 0, 0)}
+            ${renderizarRenoIlustracion(428, 84, 0.90, false, 1, 1)}
+            ${renderizarRenoIlustracion(518, 118, 0.92, false, 1, 0)}
+            ${renderizarRenoIlustracion(598, 99, 0.95, true, 0, 1)}
           </g>
         </svg>
       `;
@@ -2431,7 +2467,8 @@
       const elapsedSec = Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000);
       const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
       if (avatarState.mode === 'flight') {
-        publicPlaneAngleDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+        publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+        publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
       } else if (Math.abs(pos.dx) > 1e-7) {
         publicAvatarFacingRight = pos.dx >= 0;
       }
@@ -2453,8 +2490,9 @@
           const pos = calcularPosicionEnRutaPorDistancia(avatarState, traveledMeters);
           publicAvatarMarker.setLngLat([pos.lng, pos.lat]);
           if (avatarState.mode === 'flight') {
-            const angle = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
-            if (Math.abs(angle - publicPlaneAngleDeg) > 2) {
+            publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+            const angle = calcularAnguloPantallaAvion(pos.dx, pos.dy);
+            if (Math.abs(angle - publicPlaneAngleDeg) > 1) {
               publicPlaneAngleDeg = angle;
               actualizarAspectoAvatarPublico();
             }
@@ -2946,7 +2984,10 @@
 
     setInterval(actualizarHudSolarFijo, 60000);
     setInterval(() => { cargarEstadoBotonAnadirPunto(); cargarConfigAvatarPublico(); }, 15000);
-    map.on('rotate', actualizarHudSolarFijo);
+    map.on('rotate', () => {
+      actualizarHudSolarFijo();
+      actualizarRotacionAvionPorGiroMapa();
+    });
     map.on('zoom', actualizarEscalaDiscretaAvatarPorZoom);
     map.on('load', () => {
       aplicarToqueCartoonALasCapas();
