@@ -366,6 +366,22 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.4);
     }
 
+    /* Regalo de Santa a muy pequeña escala */
+    .santa-gift-marker {
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      z-index: 4;
+      width: 14px;
+      height: 14px;
+      line-height: 14px;
+      font-size: 11px;
+      text-align: center;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+      transition: transform 0.14s ease;
+    }
+    .santa-gift-marker:hover { transform: scale(1.25); }
+
     .wx-marker { display: flex; flex-direction: column; align-items: center; cursor: pointer; user-select: none; will-change: transform; z-index: 4; opacity: 0.94; }
     .wx-marker-inner { display: flex; flex-direction: column; align-items: center; transition: transform 0.12s ease; }
     .wx-marker:hover { opacity: 1; }
@@ -493,7 +509,6 @@
       animation: sleighFloat 0.9s ease-in-out infinite;
     }
 
-    /* Tarjeta del avatar compacta y organizada */
     .avatar-msg-box {
       background: #171e2c;
       border: 1px solid #2e3d58;
@@ -952,6 +967,27 @@
 
   <div id="toast" class="toast"></div>
 
+  <!-- Tarjeta de regalo de Santa -->
+  <div id="santaGiftModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'santaGiftModal')">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-header">
+        <div>
+          <div id="santaGiftTitle" class="modal-title">🎁 Regalo de Santa Spotty</div>
+          <div id="santaGiftSub" class="modal-sub">Destino</div>
+        </div>
+        <button type="button" class="close-btn" onclick="cerrarModal('santaGiftModal')">✕</button>
+      </div>
+      <div class="avatar-msg-box">
+        <span class="avatar-msg-tag xmas">🎅 Dejado por Santa Spotty</span>
+        <div id="santaGiftName" style="font-size:13.5px;font-weight:800;color:#fde68a;"></div>
+        <p id="santaGiftMessage"></p>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-submit" onclick="cerrarModal('santaGiftModal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="avatarMessageModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'avatarMessageModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -1237,6 +1273,7 @@
     const MAP_AVATAR_STATE_KEY = 'map_avatar_state_spain_v2';
     const MAP_AVATAR_STORAGE_KEY = 'spotters_map_avatar_config_v1';
     const MAP_AVATAR_STATE_STORAGE_KEY = 'spotters_map_avatar_state_spain_v2';
+    const SANTA_GIFTS_KEY = 'santa_gifts_spain_v1';
     const FLIGHT_TRIVIA_SEEN_KEY = 'spotters_flight_trivia_seen_v1';
     const FLIGHT_SPEED_KMH = 200;
     const AUTO_FLIGHT_EVERY_N_ROAD_LEGS = 3;
@@ -1358,12 +1395,23 @@
 
     const SPAIN_ROAD_HUBS = [
       { id: 'MAD', name: 'Madrid', lng: -3.7038, lat: 40.4168 },
+      { id: 'MAD_GRANVIA', name: 'Madrid · Gran Vía', lng: -3.7058, lat: 40.4200 },
+      { id: 'MAD_CASTELLANA', name: 'Madrid · Paseo de la Castellana', lng: -3.6904, lat: 40.4465 },
+      { id: 'MAD_ALCALA', name: 'Madrid · Calle de Alcalá', lng: -3.6790, lat: 40.4225 },
+      { id: 'MAD_RETIRO', name: 'Madrid · Paseo del Prado', lng: -3.6921, lat: 40.4138 },
       { id: 'SVQ', name: 'Sevilla', lng: -5.9845, lat: 37.3891 },
+      { id: 'SVQ_CONSTITUCION', name: 'Sevilla · Av. de la Constitución', lng: -5.9945, lat: 37.3853 },
+      { id: 'SVQ_PALMERA', name: 'Sevilla · Av. de la Palmera', lng: -5.9875, lat: 37.3635 },
       { id: 'VLC', name: 'Valencia', lng: -0.3763, lat: 39.4699 },
+      { id: 'VLC_COLON', name: 'Valencia · Calle de Colón', lng: -0.3728, lat: 39.4682 },
+      { id: 'VLC_CID', name: 'Valencia · Av. del Cid', lng: -0.4055, lat: 39.4696 },
       { id: 'ZAZ', name: 'Zaragoza', lng: -0.8891, lat: 41.6488 },
+      { id: 'ZAZ_INDEPENDENCIA', name: 'Zaragoza · Paseo de la Independencia', lng: -0.8832, lat: 41.6512 },
       { id: 'BIO', name: 'Bilbao', lng: -2.9350, lat: 43.2630 },
+      { id: 'BIO_GRANVIA', name: 'Bilbao · Gran Vía Don Diego López de Haro', lng: -2.9344, lat: 43.2627 },
       { id: 'SCQ', name: 'Santiago de Compostela', lng: -8.5448, lat: 42.8782 },
       { id: 'AGP', name: 'Málaga', lng: -4.4214, lat: 36.7213 },
+      { id: 'AGP_LARIOS', name: 'Málaga · Calle Marqués de Larios', lng: -4.4216, lat: 36.7196 },
       { id: 'ALC', name: 'Alicante', lng: -0.4907, lat: 38.3452 },
       { id: 'VLL', name: 'Valladolid', lng: -4.7245, lat: 41.6523 },
       { id: 'GRX', name: 'Granada', lng: -3.5986, lat: 37.1773 },
@@ -1383,12 +1431,107 @@
       { id: 'VGO', name: 'Vigo', lng: -8.7226, lat: 42.2406 },
       { id: 'LCG', name: 'A Coruña', lng: -8.4115, lat: 43.3623 },
       { id: 'BCN', name: 'Barcelona', lng: 2.1734, lat: 41.3851 },
+      { id: 'BCN_GRACIA', name: 'Barcelona · Passeig de Gràcia', lng: 2.1656, lat: 41.3926 },
+      { id: 'BCN_DIAGONAL', name: 'Barcelona · Av. Diagonal', lng: 2.1489, lat: 41.3948 },
+      { id: 'BCN_ARAGO', name: 'Barcelona · Carrer d\'Aragó', lng: 2.1619, lat: 41.3895 },
+      { id: 'BCN_MERIDIANA', name: 'Barcelona · Av. Meridiana', lng: 2.1897, lat: 41.4254 },
       { id: 'TAR', name: 'Tarragona', lng: 1.2445, lat: 41.1189 },
       { id: 'GRO', name: 'Girona', lng: 2.8214, lat: 41.9794 },
       { id: 'LLE', name: 'Lleida', lng: 0.6200, lat: 41.6176 }
     ];
 
-    const DEFAULT_AVATAR_CFG = { enabled: false, avatar: 'camara', speedKmh: 20, scheduledRoute: null, routeQueue: [] };
+    const REGALOS_SANTA = [
+      'Teleobjetivo 200-600mm de renos',
+      'Filtro polarizador CPL de nieve',
+      'Batería térmica para madrugones',
+      'Maqueta A350 librea navideña',
+      'Trípode de fibra de carbono escarchado',
+      'Tarjeta SD 256GB V90 exprés',
+      'Gorro térmico de torre de control',
+      'Linterna roja para plataforma',
+      'Libro de pistas históricas de España',
+      'Correa acolchada edición Laponia',
+      'Pera sopladora con cascabel',
+      'Prismáticos 10x42 antiniebla',
+      'Chaleco reflectante dorado',
+      'Termo de café caliente para pista',
+      'Llavero pitot de acero',
+      'Guantes táctiles para disparador',
+      'Funda impermeable de lluvia',
+      'Carta náutica y aeronáutica de regalo',
+      'Miniatura Boeing 747 trineo',
+      'Cronómetro de aproximación'
+    ];
+
+    const MENSAJES_REGALOS_SANTA = [
+      '¡Ho, ho, ho! Dejé este regalo al terminar el trayecto para los spotters que madrugan junto a la valla.',
+      '¡Feliz Navidad! Que este detalle te acompañe en tu próximo amanecer con luz limpia en cabecera.',
+      'Un pequeño obsequio del saco de Santa Spotty: ¡nunca te falte batería ni buen encuadre!',
+      'Lo dejé justo aquí al llegar a destino. ¡Cielos despejados y tráfico interesante!',
+      'Para tu mochila fotográfica: ¡que el viento siempre sople a favor de tus fotos!',
+      '¡Ho, ho, ho! Un recuerdo navideño de este tramo por España para toda la comunidad.',
+      'Si escuchas torre esta noche, dile a Santa que siga repartiendo buenos encuadres.',
+      '¡Feliz vuelo y feliz spotting! Este regalo es para quien espera el último avión del día.',
+      'Dejado con cariño en este destino: ¡que nunca se te escape un heavy!',
+      'Un detalle del Polo Norte aeronáutico: ¡buen pulso y cero contraluz!',
+      '¡Ho, ho, ho! Parada técnica de renos y regalo listo para quien pase por aquí.',
+      'Que en tu tarjeta de memoria nunca falte espacio para un especial.',
+      'Un obsequio de ruta: ¡a disfrutar de las pistas y del buen ambiente!',
+      '¡Feliz Navidad, spotter! Aquí tienes un extra para tu próxima sesión.',
+      'Lo dejé al completar el tramo: ¡que la luz dorada te acompañe!',
+      'Para los que aguantan el frío con el teleobjetivo listo: ¡gracias por compartir!',
+      '¡Ho, ho, ho! Un regalo rápido antes de encender el próximo tramo.',
+      'Que este detalle te traiga aproximaciones espectaculares este año.',
+      'Dejado en destino por Santa Spotty: ¡vuela alto y dispara mejor!',
+      'Un recuerdo de esta escala: ¡nos vemos en la próxima pista!',
+      '¡Feliz Navidad! Que tus ráfagas sean precisas y tus capturas memorables.',
+      'Aquí queda este regalo navideño: ¡disfrútalo con un buen café!',
+      'Un guiño desde el trineo: ¡que no falte el radar ni la ilusión!',
+      '¡Ho, ho, ho! Regalo aterrizado en este tramo para la familia spotter.',
+      'Para tu rincón de observación: ¡que siempre haya un avión digno de portada!',
+      'Un detalle del saco rojo: ¡felices fiestas entre fuselajes!',
+      'Lo dejé al llegar: ¡que el sol esté siempre a tu espalda!',
+      '¡Feliz Navidad! Un pequeño premio por recorrer el mapa con nosotros.',
+      'Que este regalo te inspire tu próxima serie fotográfica.',
+      '¡Ho, ho, ho! Tramo completado y sorpresa entregada.',
+      'Para el spotter viajero: ¡que cada escala traiga una buena historia!',
+      'Un obsequio de Santa Spotty: ¡cero calima y máxima nitidez!',
+      'Aquí te espera este detalle: ¡que tengas un aterrizaje suave!',
+      '¡Felices fiestas! Que el tráfico de hoy te sorprenda.',
+      'Dejado en este punto al cerrar ruta: ¡a seguir sumando capturas!',
+      'Un regalo con olor a queroseno y turrón: ¡disfrútalo!',
+      '¡Ho, ho, ho! Otro destino tachado y un regalo más en el mapa.',
+      'Para tu bitácora: ¡que nunca falte un buen mirador!',
+      'Un detalle navideño de paso por España: ¡gracias por estar ahí!',
+      '¡Feliz Navidad! Que la próxima foto sea la mejor de tu archivo.',
+      'Lo dejé al terminar el recorrido: ¡que la suerte te acompañe!',
+      'Un pequeño regalo para iluminar tus sesiones nocturnas.',
+      '¡Ho, ho, ho! Renos descansando y regalo listo para abrir.',
+      'Que este obsequio te traiga madrugones épicos en cabecera.',
+      'Dejado con espíritu navideño: ¡feliz spotting en familia!',
+      'Un recuerdo de Santa Spotty: ¡siempre atento al cielo!',
+      '¡Feliz Navidad! Un extra para tu equipo de observación.',
+      'Aquí queda este regalo: ¡que cada despegue te emocione!',
+      'Un detalle de la ruta: ¡nos vemos en el siguiente tramo!',
+      '¡Ho, ho, ho! Regalo depositado en destino con mucho cariño.',
+      'Para los amantes de la aviación: ¡que nunca falte la pasión!',
+      'Un obsequio navideño: ¡que tus encuadres salgan clavados!',
+      'Dejado al llegar: ¡felices fiestas desde las alturas!',
+      '¡Feliz Navidad! Que este detalle te acompañe en cada viaje.',
+      'Un regalo del saco: ¡a celebrar la aviación en buena compañía!',
+      'Aquí tienes una sorpresa de Santa Spotty: ¡buen vuelo!',
+      '¡Ho, ho, ho! Tramo cerrado con regalo incluido.',
+      'Para tu próxima salida: ¡que el cielo te regale un espectáculo!',
+      'Un detalle de Navidad: ¡gracias por hacer crecer esta comunidad!',
+      'Dejado en este destino: ¡que nunca te falte un buen café!',
+      '¡Feliz Navidad! Un pequeño tesoro para tu colección.',
+      '¡Ho, ho, ho! Regalo listo para quien lo descubra en el mapa.',
+      'Que este obsequio te traiga días de pista inolvidables.',
+      'Un saludo navideño de Santa Spotty: ¡hasta la próxima parada!',
+      '¡Felices fiestas! Este regalo es tuyo al final del trayecto.'
+    ];
+
+    const DEFAULT_AVATAR_CFG = { enabled: false, avatar: 'camara', speedKmh: 20, scheduledRoute: null, routeQueue: [], santaGiftsEnabled: false };
 
     const MENSAJES_SANTA = [
       '¡Ho, ho, ho! SANTA SPOTTY recorre toda España con un saco lleno de objetivos luminosos, filtros polarizadores, tarjetas rápidas y maquetas de aviones comerciales para los spotters.',
@@ -1423,6 +1566,8 @@
     let avatarTelemetryTimer = null;
     let sessionCompletedLegs = 0;
     let lastTrackedLegKey = '';
+    let santaGifts = [];
+    let santaGiftMarkers = [];
 
     function obtenerVelocidadEfectivaKmh(stateObj = avatarState) {
       if (stateObj && stateObj.mode === 'flight') return FLIGHT_SPEED_KMH;
@@ -1500,7 +1645,8 @@
           avatar: av,
           speedKmh: !Number.isNaN(speed) && speed >= 5 && speed <= 250 ? speed : 20,
           scheduledRoute: parsed.scheduledRoute || null,
-          routeQueue: Array.isArray(parsed.routeQueue) ? parsed.routeQueue : []
+          routeQueue: Array.isArray(parsed.routeQueue) ? parsed.routeQueue : [],
+          santaGiftsEnabled: Boolean(parsed.santaGiftsEnabled)
         };
       } catch (_) {
         const str = String(rawVal).trim().toLowerCase();
@@ -1528,6 +1674,84 @@
       try {
         await sb.from('app_config').upsert(
           { key: MAP_AVATAR_STATE_KEY, value: JSON.stringify(st), updated_at: new Date().toISOString() },
+          { onConflict: 'key' }
+        );
+      } catch (_) {}
+    }
+
+    function renderizarRegalosSantaEnMapa() {
+      santaGiftMarkers.forEach(m => m.remove());
+      santaGiftMarkers = [];
+      if (!publicAvatarConfig.enabled || publicAvatarConfig.avatar !== 'santa' || !publicAvatarConfig.santaGiftsEnabled) return;
+      santaGifts.forEach(gift => {
+        if (typeof gift.lat !== 'number' || typeof gift.lng !== 'number') return;
+        const el = document.createElement('div');
+        el.className = 'santa-gift-marker';
+        el.textContent = '🎁';
+        el.title = gift.giftName || 'Regalo de Santa';
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          abrirTarjetaRegaloSanta(gift);
+        });
+        santaGiftMarkers.push(new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat([gift.lng, gift.lat]).addTo(map));
+      });
+    }
+
+    function abrirTarjetaRegaloSanta(gift) {
+      document.getElementById('santaGiftTitle').textContent = '🎁 Regalo de Santa Spotty';
+      document.getElementById('santaGiftSub').textContent = gift.destination || 'Destino';
+      document.getElementById('santaGiftName').textContent = gift.giftName || 'Sorpresa navideña';
+      document.getElementById('santaGiftMessage').textContent = gift.message || MENSAJES_REGALOS_SANTA[0];
+      abrirModal('santaGiftModal');
+    }
+
+    async function cargarRegalosSanta() {
+      try {
+        const { data, error } = await sb.from('app_config').select('value').eq('key', SANTA_GIFTS_KEY).limit(1);
+        if (!error && Array.isArray(data) && data.length > 0 && typeof data[0].value === 'string') {
+          const parsed = JSON.parse(data[0].value);
+          santaGifts = Array.isArray(parsed) ? parsed : [];
+        } else {
+          santaGifts = [];
+        }
+      } catch (_) {
+        santaGifts = [];
+      }
+      renderizarRegalosSantaEnMapa();
+    }
+
+    async function dejarRegaloSantaEnDestino(st) {
+      if (!publicAvatarConfig.enabled || publicAvatarConfig.avatar !== 'santa' || !publicAvatarConfig.santaGiftsEnabled || !st) return;
+      const lastCoord = Array.isArray(st.coords) && st.coords.length > 0 ? st.coords[st.coords.length - 1] : null;
+      const aero = buscarAeropuertoPorCodigo(st.toId);
+      const hub = SPAIN_ROAD_HUBS.find(h => h.id === st.toId);
+      const lng = lastCoord ? lastCoord[0] : (aero?.center?.[0] ?? hub?.lng);
+      const lat = lastCoord ? lastCoord[1] : (aero?.center?.[1] ?? hub?.lat);
+      if (typeof lng !== 'number' || typeof lat !== 'number') return;
+
+      const legId = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
+      if (santaGifts.some(g => g.legId === legId)) return;
+
+      const giftName = REGALOS_SANTA[Math.floor(Math.random() * REGALOS_SANTA.length)];
+      const message = MENSAJES_REGALOS_SANTA[Math.floor(Math.random() * MENSAJES_REGALOS_SANTA.length)];
+      const destination = st.toLabel || aero?.label || hub?.name || st.toId || 'Destino';
+
+      santaGifts.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        legId,
+        lng,
+        lat,
+        destination,
+        giftName,
+        message,
+        createdAt: new Date().toISOString()
+      });
+      santaGifts = santaGifts.slice(-80);
+      renderizarRegalosSantaEnMapa();
+
+      try {
+        await sb.from('app_config').upsert(
+          { key: SANTA_GIFTS_KEY, value: JSON.stringify(santaGifts), updated_at: new Date().toISOString() },
           { onConflict: 'key' }
         );
       } catch (_) {}
@@ -2380,6 +2604,12 @@
     }
 
     function elegirSiguienteHubEnEspana(fromHub, visitedSet) {
+      const sameCityStreets = SPAIN_ROAD_HUBS.filter(
+        h => h.id !== fromHub.id && h.name.split(' · ')[0] === fromHub.name.split(' · ')[0]
+      );
+      if (sameCityStreets.length > 0 && Math.random() < 0.55) {
+        return sameCityStreets[Math.floor(Math.random() * sameCityStreets.length)];
+      }
       const candidates = SPAIN_ROAD_HUBS.filter(h => h.id !== fromHub.id);
       const unvisited = candidates.filter(h => !visitedSet.has(`${fromHub.id}->${h.id}`) && !visitedSet.has(`${h.id}->${fromHub.id}`));
       const pool = unvisited.length > 0 ? unvisited : candidates;
@@ -2555,6 +2785,7 @@
           const elapsedSec = Math.max(0, (Date.now() - st.startTimeMs) / 1000);
           const traveledMeters = elapsedSec * mps;
           if (traveledMeters < (st.totalMeters || 0)) break;
+          await dejarRegaloSantaEnDestino(st);
           const finishedAtMs = st.startTimeMs + ((st.totalMeters || 0) / mps) * 1000;
           const nextSt = await construirTramoDesdeConfigOHub(st, finishedAtMs);
           if (esMismoEstadoGlobal(st, nextSt)) break;
@@ -2621,6 +2852,7 @@
     async function aplicarConfigAvatarPublico(rawCfg) {
       publicAvatarConfig = normalizarConfigAvatar(rawCfg);
       guardarConfigLocalAvatar(publicAvatarConfig);
+      renderizarRegalosSantaEnMapa();
 
       if (!publicAvatarConfig.enabled) {
         if (avatarAnimId) { cancelAnimationFrame(avatarAnimId); avatarAnimId = null; }
@@ -2678,6 +2910,16 @@
                 avatarState = JSON.parse(payload.new.value);
                 guardarEstadoLocalAvatar(avatarState);
                 posicionarMarcadorEnEstadoActual();
+              } catch (_) {}
+            }
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config', filter: `key=eq.${SANTA_GIFTS_KEY}` }, (payload) => {
+            if (payload.eventType === 'DELETE') { santaGifts = []; renderizarRegalosSantaEnMapa(); }
+            else if (payload.new && typeof payload.new.value === 'string') {
+              try {
+                const parsed = JSON.parse(payload.new.value);
+                santaGifts = Array.isArray(parsed) ? parsed : [];
+                renderizarRegalosSantaEnMapa();
               } catch (_) {}
             }
           })
@@ -3001,6 +3243,7 @@
 
     async function cargarTodo() {
       await cargarEstadoBotonAnadirPunto();
+      await cargarRegalosSanta();
       await cargarConfigAvatarPublico();
       const [{ data: spotsData }, { data: servicesData }] = await Promise.all([
         sb.from('spotting_spots').select('*').order('created_at', { ascending: false }),
@@ -3093,7 +3336,7 @@
     }
 
     setInterval(actualizarHudSolarFijo, 60000);
-    setInterval(() => { cargarEstadoBotonAnadirPunto(); cargarConfigAvatarPublico(); }, 15000);
+    setInterval(() => { cargarEstadoBotonAnadirPunto(); cargarConfigAvatarPublico(); cargarRegalosSanta(); }, 15000);
     map.on('rotate', () => {
       actualizarHudSolarFijo();
       actualizarRotacionAvionPorGiroMapa();
