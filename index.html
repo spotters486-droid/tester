@@ -399,17 +399,22 @@
       z-index: 8;
     }
     .public-avatar-label {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #f1f5f9;
-      font-size: 7px;
-      font-weight: 700;
-      padding: 0.5px 4.5px;
+      background: rgba(15, 23, 42, 0.14);
+      border: none;
+      color: rgba(241, 245, 49, 0.36);
+      font-size: 6.5px;
+      font-weight: 600;
+      padding: 0.5px 4px;
       border-radius: 999px;
       margin-bottom: 1px;
       white-space: nowrap;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: none;
       letter-spacing: 0.01em;
+      opacity: 0.14;
+      transition: opacity 0.2s ease;
+    }
+    .public-avatar-marker:hover .public-avatar-label {
+      opacity: 0.55;
     }
     .public-avatar-stage {
       position: relative;
@@ -423,15 +428,10 @@
       transform-origin: center center;
       transition: transform 0.16s ease;
     }
-    .public-avatar-stage.is-sleigh-rig {
-      width: 82px;
-      height: 26px;
-    }
     .public-avatar-marker:hover .public-avatar-stage {
       transform: scale(calc(var(--avatar-zoom-scale, 0.85) * 1.12));
     }
-    .public-avatar-stage.flip-x svg.char-facing,
-    .public-avatar-stage.flip-x svg.sleigh-rig-facing {
+    .public-avatar-stage.flip-x svg.char-facing {
       transform: scaleX(-1);
     }
     .public-avatar-stage.is-flying svg.plane-facing {
@@ -906,7 +906,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <div id="avatarModalTitle" class="modal-title">🎅 Sata Spotters</div>
+          <div id="avatarModalTitle" class="modal-title">🎅 SANTA SPOTTY</div>
           <div id="avatarModalSub" class="modal-sub">Recorrido por toda España · 20 km/h</div>
         </div>
         <button type="button" class="close-btn" onclick="cerrarModal('avatarMessageModal')">✕</button>
@@ -1341,7 +1341,7 @@
     const DEFAULT_AVATAR_CFG = { enabled: false, avatar: 'camara', speedKmh: 20, scheduledRoute: null, routeQueue: [] };
 
     const MENSAJES_SANTA = [
-      '¡Ho, ho, ho! Sata Spotters recorre toda España con un saco lleno de objetivos luminosos, filtros polarizadores, tarjetas rápidas y maquetas de aviones comerciales para los spotters.',
+      '¡Ho, ho, ho! SANTA SPOTTY recorre toda España con un saco lleno de objetivos luminosos, filtros polarizadores, tarjetas rápidas y maquetas de aviones comerciales para los spotters.',
       '¡Feliz Navidad desde las carreteras de toda España! En mi saco llevo teleobjetivos, baterías de repuesto para madrugar en pista y réplicas de aeronaves para celebrar la aviación.',
       '¡De punta a punta de España repartiendo ilusión aeronáutica! Esta Navidad traigo libros de aviación, correas acolchadas y miniaturas de fuselajes para lograr las mejores fotos.'
     ];
@@ -1395,23 +1395,48 @@
       el.style.setProperty('--avatar-zoom-opacity', opacity);
     }
 
+    function calcularFacingPantallaAvatar(dx, dy, currentLng, currentLat) {
+      if (Math.abs(dx) <= 1e-9 && Math.abs(dy) <= 1e-9) return publicAvatarFacingRight;
+      if (map && typeof map.project === 'function' && typeof currentLng === 'number' && typeof currentLat === 'number') {
+        const p1 = map.project([currentLng, currentLat]);
+        const p2 = map.project([currentLng + dx, currentLat + dy]);
+        const screenDx = p2.x - p1.x;
+        if (Math.abs(screenDx) > 0.15) return screenDx >= 0;
+      }
+      const headingDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
+      const mapBearing = (map && typeof map.getBearing === 'function') ? (map.getBearing() || 0) : 0;
+      const screenHeading = ((headingDeg - mapBearing) % 360 + 360) % 360;
+      return screenHeading < 180;
+    }
+
+    function actualizarOrientacionAvatarPorGiroMapa() {
+      if (!avatarState || !Array.isArray(avatarState.coords) || avatarState.coords.length < 2) return;
+      const elapsedSec = Math.max(0, (Date.now() - (avatarState.startTimeMs || Date.now())) / 1000);
+      const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
+      if (avatarState.mode === 'flight') {
+        publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+        publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
+        const stage = document.getElementById('publicAvatarStage');
+        if (stage && stage.classList.contains('is-flying')) {
+          stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
+        }
+      } else {
+        const wantRight = calcularFacingPantallaAvatar(pos.dx, pos.dy, pos.lng, pos.lat);
+        if (wantRight !== publicAvatarFacingRight) {
+          publicAvatarFacingRight = wantRight;
+          actualizarAspectoAvatarPublico();
+        }
+      }
+    }
+
     function calcularAnguloPantallaAvion(dx, dy) {
-      // Rumbo geográfico (0° = Norte, 90° = Este) menos rotación actual del mapa (Mapbox bearing)
       const headingDeg = (Math.atan2(dx, dy) * 180) / Math.PI;
       const mapBearing = (map && typeof map.getBearing === 'function') ? (map.getBearing() || 0) : 0;
       return ((headingDeg - mapBearing) % 360 + 360) % 360;
     }
 
     function actualizarRotacionAvionPorGiroMapa() {
-      if (!avatarState || avatarState.mode !== 'flight') return;
-      const elapsedSec = Math.max(0, (Date.now() - (avatarState.startTimeMs || Date.now())) / 1000);
-      const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
-      publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
-      publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
-      const stage = document.getElementById('publicAvatarStage');
-      if (stage && stage.classList.contains('is-flying')) {
-        stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
-      }
+      actualizarOrientacionAvatarPorGiroMapa();
     }
 
     function normalizarConfigAvatar(rawVal) {
@@ -1470,7 +1495,7 @@
     }
 
     function obtenerNombreAvatar(type) {
-      if (type === 'santa') return 'Sata Spotters';
+      if (type === 'santa') return 'SANTA SPOTTY';
       if (type === 'camara') return 'SPOTTY';
       if (type === 'telescopio') return 'Spotter Prismáticos';
       if (type === 'piloto') return 'Piloto Spotter';
@@ -1547,7 +1572,7 @@
       const gearChip = document.getElementById('avatarGearChip');
       if (gearChip) {
         if (isFlying) gearChip.textContent = '✈️ FL240 · Modo vuelo';
-        else if (isSanta) gearChip.textContent = '🛷 Trineo · 4 Renos';
+        else if (isSanta) gearChip.textContent = '🎅 Saco navideño · Spotting';
         else {
           const gIdx = Math.floor(Date.now() / 25000) % EQUIPO_SPOTTY.length;
           gearChip.textContent = EQUIPO_SPOTTY[gIdx];
@@ -1968,7 +1993,7 @@
 
       const tagEl = document.getElementById('avatarModalTag');
       tagEl.className = `avatar-msg-tag ${isSanta ? 'xmas' : ''}`.trim();
-      tagEl.textContent = isFlying ? '✈️ En vuelo entre aeropuertos' : (isSanta ? '🎄 Navidad · Trineo y 4 Renos' : '✈️ Spotting · Fotografía y Aviación');
+      tagEl.textContent = isFlying ? '✈️ En vuelo entre aeropuertos' : (isSanta ? '🎄 Navidad · Saco de regalos' : '✈️ Spotting · Fotografía y Aviación');
 
       const portraitEl = document.getElementById('avatarModalPortrait');
       if (portraitEl) {
@@ -2056,6 +2081,54 @@
             <rect x="44" y="42" width="26" height="16" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
             <circle cx="59" cy="50" r="5.5" fill="#0284c7" stroke="#e2e8f0" stroke-width="1.8"/>
             <circle cx="59" cy="50" r="2.2" fill="#0f172a"/><rect x="64" y="38" width="5" height="4" rx="1" fill="#ef4444"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderizarSvgSantaConSacoPequeno() {
+      return `
+        <svg class="char-facing" width="28" height="28" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="Santa Claus con saco">
+          <g class="leg-back">
+            <rect x="33" y="60" width="11" height="18" rx="4" fill="#c81e2b" stroke="#1e1b24" stroke-width="2.2"/>
+            <path d="M27 76 L45 76 C47 76, 48 84, 43 85 L26 85 C22 85, 22 77, 27 76 Z" fill="#5b231d" stroke="#1e1b24" stroke-width="2.2"/>
+          </g>
+          <g class="leg-front">
+            <rect x="52" y="60" width="11" height="18" rx="4" fill="#dc2626" stroke="#1e1b24" stroke-width="2.2"/>
+            <path d="M51 76 L70 76 C74 76, 75 84, 70 85 L50 85 C47 85, 47 77, 51 76 Z" fill="#6d2a22" stroke="#1e1b24" stroke-width="2.2"/>
+          </g>
+          <g class="char-body-bob">
+            <!-- Saco lila/lavanda al hombro (como en la imagen 2) -->
+            <path d="M28 46 C12 41, 8 20, 22 10 C35 1, 56 4, 60 19 C63 32, 54 49, 43 54 Z" fill="#c7a9d8" stroke="#1e1b24" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M47 12 C53 16, 56 26, 52 38" fill="none" stroke="#e4d4ee" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            <path d="M35 34 L21 44 L26 50 L40 40 Z" fill="#b492c9" stroke="#1e1b24" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Brazo izquierdo sujetando el saco -->
+            <path d="M36 41 L26 35" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="24" cy="34" r="5.5" fill="#f8fafc" stroke="#1e1b24" stroke-width="2"/>
+            <!-- Cuerpo rojo de Santa -->
+            <path d="M31 39 C31 32, 65 32, 67 44 L69 65 L32 65 Z" fill="#dc2626" stroke="#1e1b24" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Ribete crema frontal y bajo -->
+            <path d="M49 36 L49 63" stroke="#f5ebd6" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M32 60 Q50 65 69 60 L69 67 Q50 71 32 67 Z" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
+            <!-- Cinturón negro y hebilla dorada -->
+            <rect x="31" y="53" width="38" height="7" rx="1.5" fill="#292524" stroke="#1e1b24" stroke-width="1.8"/>
+            <rect x="46" y="52" width="10" height="9" rx="1.5" fill="#eab308" stroke="#1e1b24" stroke-width="1.8"/>
+            <!-- Brazo derecho en cintura -->
+            <path d="M62 43 L69 53 L60 56" fill="none" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="59" cy="56" r="5" fill="#f8fafc" stroke="#1e1b24" stroke-width="1.9"/>
+            <!-- Cabeza y barba -->
+            <circle cx="51" cy="24" r="11.5" fill="#f5c2b0" stroke="#1e1b24" stroke-width="2.2"/>
+            <path d="M40 25 C38 35, 44 43, 52 44 C60 43, 65 35, 62 25 C58 29, 45 29, 40 25 Z" fill="#f8fafc" stroke="#1e1b24" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Bigote -->
+            <path d="M44 29 Q50 26 54 30 Q57 26 61 29 Q57 34 53 32 Q49 34 44 29 Z" fill="#ffffff" stroke="#1e1b24" stroke-width="1.5"/>
+            <!-- Ojos y nariz -->
+            <circle cx="48" cy="22" r="1.7" fill="#1e1b24"/>
+            <circle cx="56" cy="22" r="1.7" fill="#1e1b24"/>
+            <circle cx="52" cy="25.5" r="2.2" fill="#e59882"/>
+            <!-- Gorro rojo con ribete crema y pompón -->
+            <path d="M38 19 C40 7, 59 6, 67 17 L64 21 C57 14, 46 14, 41 21 Z" fill="#dc2626" stroke="#1e1b24" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M38 18 Q52 13 66 19 L65 24 Q52 19 39 23 Z" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
+            <circle cx="68" cy="19" r="4.6" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
           </g>
         </svg>
       `;
@@ -2180,7 +2253,7 @@
     }
 
     function renderizarSvgAvatarPublico(type) {
-      if (type === 'santa') return renderizarSvgSantaConTrineoY4Renos(false);
+      if (type === 'santa') return renderizarSvgSantaConSacoPequeno();
       return renderizarSvgSpotterCamara();
     }
 
@@ -2190,9 +2263,7 @@
       el.className = 'public-avatar-marker';
       el.dataset.avatarType = publicAvatarConfig.avatar || 'camara';
       el.title = 'Toca para ver el mensaje';
-      const initialStageClass = (publicAvatarConfig.avatar === 'santa')
-        ? 'public-avatar-stage is-sleigh-rig is-walking'
-        : 'public-avatar-stage is-walking';
+      const initialStageClass = 'public-avatar-stage is-walking';
       el.innerHTML = `
         <div id="publicAvatarLabel" class="public-avatar-label">${obtenerNombreAvatar(publicAvatarConfig.avatar)}</div>
         <div id="publicAvatarStage" class="${initialStageClass}">${renderizarSvgAvatarPublico(publicAvatarConfig.avatar)}</div>
@@ -2224,8 +2295,7 @@
           stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
         } else {
           stage.innerHTML = renderizarSvgAvatarPublico(type);
-          stage.classList.remove('is-flying');
-          stage.classList.toggle('is-sleigh-rig', type === 'santa');
+          stage.classList.remove('is-flying', 'is-sleigh-rig');
           stage.classList.toggle('flip-x', !publicAvatarFacingRight);
           stage.classList.add('is-walking');
         }
@@ -2469,8 +2539,8 @@
       if (avatarState.mode === 'flight') {
         publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
         publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
-      } else if (Math.abs(pos.dx) > 1e-7) {
-        publicAvatarFacingRight = pos.dx >= 0;
+      } else {
+        publicAvatarFacingRight = calcularFacingPantallaAvatar(pos.dx, pos.dy, pos.lng, pos.lat);
       }
       actualizarAspectoAvatarPublico();
       publicAvatarMarker.setLngLat([pos.lng, pos.lat]);
@@ -2496,8 +2566,8 @@
               publicPlaneAngleDeg = angle;
               actualizarAspectoAvatarPublico();
             }
-          } else if (Math.abs(pos.dx) > 1e-7) {
-            const wantRight = pos.dx >= 0;
+          } else {
+            const wantRight = calcularFacingPantallaAvatar(pos.dx, pos.dy, pos.lng, pos.lat);
             if (wantRight !== publicAvatarFacingRight) {
               publicAvatarFacingRight = wantRight;
               actualizarAspectoAvatarPublico();
