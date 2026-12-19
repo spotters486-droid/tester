@@ -493,31 +493,32 @@
       animation: sleighFloat 0.9s ease-in-out infinite;
     }
 
+    /* Tarjeta del avatar compacta y organizada */
     .avatar-msg-box {
       background: #171e2c;
       border: 1px solid #2e3d58;
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 10px;
+      padding: 8px 9px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11px;
       color: #f1f5f9;
-      line-height: 1.5;
+      line-height: 1.35;
     }
     .avatar-msg-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
     .avatar-msg-tag {
       display: inline-flex;
       align-self: flex-start;
-      padding: 2px 8px;
+      padding: 1.5px 6.5px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -531,9 +532,9 @@
     .avatar-gear-chip {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 1.5px 6px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid #33425e;
@@ -542,24 +543,24 @@
     .avatar-progress-wrap {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       background: #101622;
       border: 1px solid #27344b;
-      border-radius: 9px;
-      padding: 7px 9px;
+      border-radius: 8px;
+      padding: 5px 7px;
     }
     .avatar-progress-meta {
       display: flex;
       justify-content: space-between;
       gap: 6px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       color: #cbd5e1;
       flex-wrap: wrap;
     }
     .avatar-progress-track {
       width: 100%;
-      height: 5px;
+      height: 4px;
       background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
@@ -574,20 +575,20 @@
     .avatar-telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
     .avatar-telemetry-cell {
       background: #101622;
       border: 1px solid #243147;
-      border-radius: 8px;
-      padding: 5px 7px;
+      border-radius: 7px;
+      padding: 4px 6px;
       display: flex;
       flex-direction: column;
       gap: 1px;
       min-width: 0;
     }
     .avatar-telemetry-label {
-      font-size: 9px;
+      font-size: 8px;
       color: #94a3b8;
       font-weight: 700;
       white-space: nowrap;
@@ -595,7 +596,7 @@
       text-overflow: ellipsis;
     }
     .avatar-telemetry-val {
-      font-size: 10px;
+      font-size: 9px;
       color: #f8fafc;
       font-weight: 800;
       white-space: nowrap;
@@ -604,32 +605,34 @@
     }
     .avatar-quote-row {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .avatar-quote-row p {
       flex: 1 1 auto;
       margin: 0;
+      font-size: 10.5px;
+      line-height: 1.35;
     }
     .avatar-portrait-frame {
       width: 100%;
-      height: 156px;
-      border-radius: 10px;
+      height: 82px;
+      border-radius: 8px;
       background: radial-gradient(circle at 50% 35%, rgba(254, 240, 138, 0.14), rgba(13, 19, 32, 0.96));
       border: 1px solid #2b3a54;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 8px;
+      padding: 4px;
     }
     .avatar-portrait-frame svg {
-      width: 100%;
-      max-width: 430px;
-      height: 140px;
+      width: auto;
+      max-width: 100%;
+      height: 74px;
       display: block;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
     }
     @keyframes flightBookFlip {
       0%, 100% { transform: scaleX(1); }
@@ -639,6 +642,20 @@
       transform-box: fill-box;
       transform-origin: center;
       animation: flightBookFlip 1.8s ease-in-out infinite;
+    }
+
+    #avatarMessageModal .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    #avatarMessageModal .btn-where-going,
+    #avatarMessageModal .btn-my-photos,
+    #avatarMessageModal .btn-submit {
+      padding: 7px 6px;
+      font-size: 10px;
+      border-radius: 8px;
+      min-width: 0;
     }
 
     .btn-where-going {
@@ -654,8 +671,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .btn-where-going:active { transform: scale(0.98); }
     .btn-where-going.is-active {
@@ -676,8 +695,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .btn-my-photos:active { transform: scale(0.98); }
     .btn-my-photos.is-active {
@@ -689,12 +710,12 @@
     .avatar-drawer-panel {
       display: none;
       flex-direction: column;
-      gap: 9px;
+      gap: 6px;
       background: #101622;
       border: 1px solid #2b3a54;
-      border-radius: 12px;
-      padding: 11px;
-      max-height: 320px;
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 62dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -703,21 +724,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
-      top: -11px;
+      top: -8px;
       background: #101622;
-      padding: 2px 0 6px;
+      padding: 1px 0 4px;
       border-bottom: 1px solid #222c40;
       z-index: 2;
     }
     .avatar-drawer-title {
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #e0f2fe;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -726,15 +747,15 @@
     .avatar-drawer-actions {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .place-story-badge {
       display: inline-flex;
       align-self: flex-start;
-      padding: 2px 8px;
+      padding: 1.5px 6.5px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       background: rgba(56, 189, 248, 0.15);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -743,51 +764,51 @@
     .place-story-box {
       background: #171e2c;
       border: 1px solid #27344b;
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 12px;
-      line-height: 1.6;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 10.5px;
+      line-height: 1.4;
       color: #f1f5f9;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
       user-select: text;
     }
     .place-story-box p { margin: 0; }
     .place-story-meta {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10px;
+      font-size: 9px;
       color: #94a3b8;
       background: #0d1320;
       border: 1px solid #222c40;
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      padding: 4px 6px;
     }
     .place-photos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 6px;
     }
     .place-photo-card {
       background: #171e2c;
       border: 1px solid #27344b;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
     .place-photo-card img {
       width: 100%;
-      height: 112px;
+      height: 78px;
       object-fit: cover;
       display: block;
       background: #0d1320;
     }
     .place-photo-caption {
-      padding: 6px 8px;
-      font-size: 10.5px;
+      padding: 4px 6px;
+      font-size: 9px;
       color: #e2e8f0;
-      line-height: 1.35;
+      line-height: 1.25;
     }
 
     .optics-box { background: #141c2b; border: 1px solid #293852; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
@@ -807,7 +828,36 @@
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(6, 9, 15, 0.78); display: none; align-items: flex-start; justify-content: center; padding: 12px; padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; }
     .modal-backdrop.open { display: flex; }
-    #avatarMessageModal.modal-backdrop { align-items: center; }
+    #avatarMessageModal.modal-backdrop { align-items: flex-start; padding: 0 10px 10px; padding-top: env(safe-area-inset-top); }
+    #avatarMessageModal .modal-card {
+      max-width: 390px;
+      max-height: 100dvh;
+      padding: 10px 11px;
+      gap: 7px;
+      border-radius: 0 0 14px 14px;
+      border-top: none;
+    }
+    #avatarMessageModal .modal-header {
+      padding-bottom: 5px;
+    }
+    #avatarMessageModal .modal-title {
+      font-size: 12.5px;
+    }
+    #avatarMessageModal .modal-sub {
+      font-size: 9px;
+    }
+    #avatarMessageModal .close-btn {
+      padding: 3px 7px;
+      font-size: 10.5px;
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    #avatarMessageModal .small-btn {
+      padding: 3px 6px;
+      font-size: 9.5px;
+    }
     .modal-backdrop.preview-cone-step { background: rgba(6, 9, 15, 0.16); pointer-events: none; }
     .modal-backdrop.preview-cone-step .modal-card { pointer-events: auto; background: rgba(18, 23, 34, 0.92); backdrop-filter: blur(6px); }
     .modal-card { width: 100%; max-width: 520px; max-height: 88dvh; background: #121722; border: 1.5px solid #2e3d58; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72); }
@@ -947,14 +997,14 @@
         <div id="avatarLogbookSub" class="modal-sub">Bitácora: 0 tramos completados en esta sesión</div>
       </div>
       <div class="action-row">
-        <button id="btnToggleWhereGoing" type="button" class="btn-where-going" onclick="toggleSeccionAvatar('story')">📜 Por dónde voy</button>
+        <button id="btnToggleWhereGoing" type="button" class="btn-where-going" onclick="toggleSeccionAvatar('story')">📜 Te Cuento</button>
         <button id="btnToggleMyPhotos" type="button" class="btn-my-photos" onclick="toggleSeccionAvatar('photos')">🖼️ Mis fotos</button>
-        <button type="button" class="btn-submit" onclick="cerrarModal('avatarMessageModal')">Seguir viendo el mapa</button>
+        <button type="button" class="btn-submit" onclick="cerrarModal('avatarMessageModal')">Ver mapa</button>
       </div>
 
       <div id="avatarStoryDrawer" class="avatar-drawer-panel" aria-live="polite">
         <div class="avatar-drawer-header">
-          <div id="placeStoryTitle" class="avatar-drawer-title">📜 Por dónde voy</div>
+          <div id="placeStoryTitle" class="avatar-drawer-title">📜 Te Cuento</div>
           <div class="avatar-drawer-actions">
             <button type="button" class="small-btn" onclick="cargarHistoriaEnTarjeta(true)">🔄 Actualizar</button>
             <button type="button" class="close-btn" onclick="cerrarSeccionAvatar()">▲</button>
@@ -1931,7 +1981,7 @@
       const nombreAvatar = obtenerNombreAvatar(type);
       const isFlying = Boolean(avatarState && avatarState.mode === 'flight');
 
-      document.getElementById('placeStoryTitle').textContent = `📜 Por dónde voy · ${nombreAvatar}`;
+      document.getElementById('placeStoryTitle').textContent = `📜 Te Cuento · ${nombreAvatar}`;
       document.getElementById('placeStoryCoords').textContent = `📍 ${pos.lat.toFixed(5)}° N, ${pos.lng.toFixed(5)}° E`;
 
       if (isFlying) {
@@ -1944,7 +1994,7 @@
         const trivia = await obtenerCuriosidadDestinoSinRepetir(destCode, destLabel, forceRefresh);
         const boxEl = document.getElementById('placeStoryBox');
         boxEl.innerHTML = `
-          <p style="color:#93c5fd;font-weight:700;font-size:11.5px;">Destino: ${escapeHtml(destLabel)}</p>
+          <p style="color:#93c5fd;font-weight:700;font-size:10.5px;">Destino: ${escapeHtml(destLabel)}</p>
           <p>${escapeHtml(trivia.text)}</p>
         `;
         return;
@@ -1971,7 +2021,7 @@
       }
 
       const parrafos = dividirEnParrafos(wiki.extract);
-      const subtitulo = wiki.description ? `<p style="color:#93c5fd;font-weight:700;font-size:11.5px;">${escapeHtml(wiki.title)} — ${escapeHtml(wiki.description)}</p>` : `<p style="color:#93c5fd;font-weight:700;font-size:11.5px;">${escapeHtml(wiki.title)}</p>`;
+      const subtitulo = wiki.description ? `<p style="color:#93c5fd;font-weight:700;font-size:10.5px;">${escapeHtml(wiki.title)} — ${escapeHtml(wiki.description)}</p>` : `<p style="color:#93c5fd;font-weight:700;font-size:10.5px;">${escapeHtml(wiki.title)}</p>`;
       boxEl.innerHTML = subtitulo + parrafos.map(p => `<p>${escapeHtml(p)}</p>`).join('');
     }
 
@@ -2098,34 +2148,24 @@
             <path d="M51 76 L70 76 C74 76, 75 84, 70 85 L50 85 C47 85, 47 77, 51 76 Z" fill="#6d2a22" stroke="#1e1b24" stroke-width="2.2"/>
           </g>
           <g class="char-body-bob">
-            <!-- Saco lila/lavanda al hombro (como en la imagen 2) -->
             <path d="M28 46 C12 41, 8 20, 22 10 C35 1, 56 4, 60 19 C63 32, 54 49, 43 54 Z" fill="#c7a9d8" stroke="#1e1b24" stroke-width="2.4" stroke-linejoin="round"/>
             <path d="M47 12 C53 16, 56 26, 52 38" fill="none" stroke="#e4d4ee" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
             <path d="M35 34 L21 44 L26 50 L40 40 Z" fill="#b492c9" stroke="#1e1b24" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Brazo izquierdo sujetando el saco -->
             <path d="M36 41 L26 35" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
             <circle cx="24" cy="34" r="5.5" fill="#f8fafc" stroke="#1e1b24" stroke-width="2"/>
-            <!-- Cuerpo rojo de Santa -->
             <path d="M31 39 C31 32, 65 32, 67 44 L69 65 L32 65 Z" fill="#dc2626" stroke="#1e1b24" stroke-width="2.4" stroke-linejoin="round"/>
-            <!-- Ribete crema frontal y bajo -->
             <path d="M49 36 L49 63" stroke="#f5ebd6" stroke-width="4.2" stroke-linecap="round"/>
             <path d="M32 60 Q50 65 69 60 L69 67 Q50 71 32 67 Z" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
-            <!-- Cinturón negro y hebilla dorada -->
             <rect x="31" y="53" width="38" height="7" rx="1.5" fill="#292524" stroke="#1e1b24" stroke-width="1.8"/>
             <rect x="46" y="52" width="10" height="9" rx="1.5" fill="#eab308" stroke="#1e1b24" stroke-width="1.8"/>
-            <!-- Brazo derecho en cintura -->
             <path d="M62 43 L69 53 L60 56" fill="none" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="59" cy="56" r="5" fill="#f8fafc" stroke="#1e1b24" stroke-width="1.9"/>
-            <!-- Cabeza y barba -->
             <circle cx="51" cy="24" r="11.5" fill="#f5c2b0" stroke="#1e1b24" stroke-width="2.2"/>
             <path d="M40 25 C38 35, 44 43, 52 44 C60 43, 65 35, 62 25 C58 29, 45 29, 40 25 Z" fill="#f8fafc" stroke="#1e1b24" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Bigote -->
             <path d="M44 29 Q50 26 54 30 Q57 26 61 29 Q57 34 53 32 Q49 34 44 29 Z" fill="#ffffff" stroke="#1e1b24" stroke-width="1.5"/>
-            <!-- Ojos y nariz -->
             <circle cx="48" cy="22" r="1.7" fill="#1e1b24"/>
             <circle cx="56" cy="22" r="1.7" fill="#1e1b24"/>
             <circle cx="52" cy="25.5" r="2.2" fill="#e59882"/>
-            <!-- Gorro rojo con ribete crema y pompón -->
             <path d="M38 19 C40 7, 59 6, 67 17 L64 21 C57 14, 46 14, 41 21 Z" fill="#dc2626" stroke="#1e1b24" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M38 18 Q52 13 66 19 L65 24 Q52 19 39 23 Z" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
             <circle cx="68" cy="19" r="4.6" fill="#f5ebd6" stroke="#1e1b24" stroke-width="1.8"/>
