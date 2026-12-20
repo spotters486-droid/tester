@@ -366,22 +366,6 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.4);
     }
 
-    /* Regalo de Santa a muy pequeña escala */
-    .santa-gift-marker {
-      pointer-events: auto;
-      cursor: pointer;
-      user-select: none;
-      z-index: 4;
-      width: 14px;
-      height: 14px;
-      line-height: 14px;
-      font-size: 11px;
-      text-align: center;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
-      transition: transform 0.14s ease;
-    }
-    .santa-gift-marker:hover { transform: scale(1.25); }
-
     .wx-marker { display: flex; flex-direction: column; align-items: center; cursor: pointer; user-select: none; will-change: transform; z-index: 4; opacity: 0.94; }
     .wx-marker-inner { display: flex; flex-direction: column; align-items: center; transition: transform 0.12s ease; }
     .wx-marker:hover { opacity: 1; }
@@ -466,6 +450,10 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-1.2px); }
     }
+    @keyframes diningPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
     @keyframes reindeerGallopA {
       0%, 100% { transform: rotate(-13deg); }
       50% { transform: rotate(13deg); }
@@ -492,6 +480,11 @@
       transform-box: fill-box;
       transform-origin: bottom center;
       animation: walkBodyBob 0.26s ease-in-out infinite;
+    }
+    .public-avatar-stage.is-dining .char-body-bob {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: diningPulse 1.8s ease-in-out infinite;
     }
     .public-avatar-stage.is-walking .reindeer-leg-a {
       transform-box: fill-box;
@@ -544,6 +537,11 @@
       border-color: rgba(251, 191, 36, 0.55);
       color: #fde68a;
     }
+    .avatar-msg-tag.dining {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fde68a;
+    }
     .avatar-gear-chip {
       display: inline-flex;
       align-items: center;
@@ -554,6 +552,51 @@
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid #33425e;
       color: #cbd5e1;
+    }
+    .avatar-dining-banner {
+      display: none;
+      background: rgba(120, 53, 15, 0.35);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10px;
+      color: #fef3c7;
+      line-height: 1.35;
+    }
+    .avatar-dining-banner.show {
+      display: block;
+    }
+    .avatar-dining-banner strong {
+      color: #fde68a;
+    }
+    .avatar-dining-menu {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .avatar-dining-menu-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .avatar-dining-menu-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 9.5px;
+      color: #fef3c7;
+    }
+    .avatar-dining-menu-list li.is-selected {
+      background: rgba(245, 158, 11, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-weight: 800;
+      color: #ffffff;
     }
     .avatar-progress-wrap {
       display: flex;
@@ -967,27 +1010,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Tarjeta de regalo de Santa -->
-  <div id="santaGiftModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'santaGiftModal')">
-    <div class="modal-card" style="max-width:380px;">
-      <div class="modal-header">
-        <div>
-          <div id="santaGiftTitle" class="modal-title">🎁 Regalo de Santa Spotty</div>
-          <div id="santaGiftSub" class="modal-sub">Destino</div>
-        </div>
-        <button type="button" class="close-btn" onclick="cerrarModal('santaGiftModal')">✕</button>
-      </div>
-      <div class="avatar-msg-box">
-        <span class="avatar-msg-tag xmas">🎅 Dejado por Santa Spotty</span>
-        <div id="santaGiftName" style="font-size:13.5px;font-weight:800;color:#fde68a;"></div>
-        <p id="santaGiftMessage"></p>
-      </div>
-      <div class="action-row">
-        <button type="button" class="btn-submit" onclick="cerrarModal('santaGiftModal')">Cerrar</button>
-      </div>
-    </div>
-  </div>
-
   <div id="avatarMessageModal" class="modal-backdrop" onclick="cerrarSiFondo(event, 'avatarMessageModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -1002,6 +1024,7 @@
           <span id="avatarModalTag" class="avatar-msg-tag xmas">🎄 Navidad &amp; Aviación</span>
           <span id="avatarGearChip" class="avatar-gear-chip">📷 100-400mm · CPL</span>
         </div>
+        <div id="avatarDiningBanner" class="avatar-dining-banner"></div>
         <div class="avatar-progress-wrap">
           <div class="avatar-progress-meta">
             <span id="avatarProgressText">Tramo: 0% · -- km restantes</span>
@@ -1270,12 +1293,14 @@
     const ADD_SPOT_STORAGE_KEY = 'spotters_add_spot_enabled';
     const AIRPORT_FILTER_STORAGE_KEY = 'spotters_selected_airport_v1';
     const MAP_AVATAR_CONFIG_KEY = 'map_avatar_config';
-    const MAP_AVATAR_STATE_KEY = 'map_avatar_state_spain_v2';
+    const MAP_AVATAR_STATE_KEY = 'map_avatar_state_spain_v3';
     const MAP_AVATAR_STORAGE_KEY = 'spotters_map_avatar_config_v1';
-    const MAP_AVATAR_STATE_STORAGE_KEY = 'spotters_map_avatar_state_spain_v2';
-    const SANTA_GIFTS_KEY = 'santa_gifts_spain_v1';
+    const MAP_AVATAR_STATE_STORAGE_KEY = 'spotters_map_avatar_state_spain_v3';
     const FLIGHT_TRIVIA_SEEN_KEY = 'spotters_flight_trivia_seen_v1';
     const FLIGHT_SPEED_KMH = 200;
+    const CITY_WALK_SPEED_KMH = 4.5;
+    const CITY_EXPLORE_DURATION_MS = 60 * 60 * 1000;
+    const DINING_STOP_DURATION_MS = 30 * 60 * 1000;
     const AUTO_FLIGHT_EVERY_N_ROAD_LEGS = 3;
 
     (function configurarSoporteWhatsApp() {
@@ -1395,23 +1420,12 @@
 
     const SPAIN_ROAD_HUBS = [
       { id: 'MAD', name: 'Madrid', lng: -3.7038, lat: 40.4168 },
-      { id: 'MAD_GRANVIA', name: 'Madrid · Gran Vía', lng: -3.7058, lat: 40.4200 },
-      { id: 'MAD_CASTELLANA', name: 'Madrid · Paseo de la Castellana', lng: -3.6904, lat: 40.4465 },
-      { id: 'MAD_ALCALA', name: 'Madrid · Calle de Alcalá', lng: -3.6790, lat: 40.4225 },
-      { id: 'MAD_RETIRO', name: 'Madrid · Paseo del Prado', lng: -3.6921, lat: 40.4138 },
       { id: 'SVQ', name: 'Sevilla', lng: -5.9845, lat: 37.3891 },
-      { id: 'SVQ_CONSTITUCION', name: 'Sevilla · Av. de la Constitución', lng: -5.9945, lat: 37.3853 },
-      { id: 'SVQ_PALMERA', name: 'Sevilla · Av. de la Palmera', lng: -5.9875, lat: 37.3635 },
       { id: 'VLC', name: 'Valencia', lng: -0.3763, lat: 39.4699 },
-      { id: 'VLC_COLON', name: 'Valencia · Calle de Colón', lng: -0.3728, lat: 39.4682 },
-      { id: 'VLC_CID', name: 'Valencia · Av. del Cid', lng: -0.4055, lat: 39.4696 },
       { id: 'ZAZ', name: 'Zaragoza', lng: -0.8891, lat: 41.6488 },
-      { id: 'ZAZ_INDEPENDENCIA', name: 'Zaragoza · Paseo de la Independencia', lng: -0.8832, lat: 41.6512 },
       { id: 'BIO', name: 'Bilbao', lng: -2.9350, lat: 43.2630 },
-      { id: 'BIO_GRANVIA', name: 'Bilbao · Gran Vía Don Diego López de Haro', lng: -2.9344, lat: 43.2627 },
       { id: 'SCQ', name: 'Santiago de Compostela', lng: -8.5448, lat: 42.8782 },
       { id: 'AGP', name: 'Málaga', lng: -4.4214, lat: 36.7213 },
-      { id: 'AGP_LARIOS', name: 'Málaga · Calle Marqués de Larios', lng: -4.4216, lat: 36.7196 },
       { id: 'ALC', name: 'Alicante', lng: -0.4907, lat: 38.3452 },
       { id: 'VLL', name: 'Valladolid', lng: -4.7245, lat: 41.6523 },
       { id: 'GRX', name: 'Granada', lng: -3.5986, lat: 37.1773 },
@@ -1431,107 +1445,48 @@
       { id: 'VGO', name: 'Vigo', lng: -8.7226, lat: 42.2406 },
       { id: 'LCG', name: 'A Coruña', lng: -8.4115, lat: 43.3623 },
       { id: 'BCN', name: 'Barcelona', lng: 2.1734, lat: 41.3851 },
-      { id: 'BCN_GRACIA', name: 'Barcelona · Passeig de Gràcia', lng: 2.1656, lat: 41.3926 },
-      { id: 'BCN_DIAGONAL', name: 'Barcelona · Av. Diagonal', lng: 2.1489, lat: 41.3948 },
-      { id: 'BCN_ARAGO', name: 'Barcelona · Carrer d\'Aragó', lng: 2.1619, lat: 41.3895 },
-      { id: 'BCN_MERIDIANA', name: 'Barcelona · Av. Meridiana', lng: 2.1897, lat: 41.4254 },
       { id: 'TAR', name: 'Tarragona', lng: 1.2445, lat: 41.1189 },
       { id: 'GRO', name: 'Girona', lng: 2.8214, lat: 41.9794 },
-      { id: 'LLE', name: 'Lleida', lng: 0.6200, lat: 41.6176 }
+      { id: 'LLE', name: 'Lleida', lng: 0.6200, lat: 41.6176 },
+      { id: 'TOLEDO', name: 'Toledo', lng: -4.0273, lat: 39.8628 },
+      { id: 'SEGOVIA', name: 'Segovia', lng: -4.1184, lat: 40.9429 },
+      { id: 'AVILA', name: 'Ávila', lng: -4.6962, lat: 40.6565 },
+      { id: 'CUENCA', name: 'Cuenca', lng: -2.1374, lat: 40.0704 },
+      { id: 'TERUEL', name: 'Teruel', lng: -1.1065, lat: 40.3456 },
+      { id: 'SORIA', name: 'Soria', lng: -2.4688, lat: 41.7636 },
+      { id: 'ZAMORA', name: 'Zamora', lng: -5.7446, lat: 41.5035 },
+      { id: 'PALENCIA', name: 'Palencia', lng: -4.5288, lat: 42.0097 },
+      { id: 'CACERES', name: 'Cáceres', lng: -6.3724, lat: 39.4753 },
+      { id: 'MERIDA', name: 'Mérida', lng: -6.3437, lat: 38.9161 },
+      { id: 'CADIZ', name: 'Cádiz', lng: -6.2927, lat: 36.5298 },
+      { id: 'HUELVA', name: 'Huelva', lng: -6.9447, lat: 37.2614 },
+      { id: 'JAEN', name: 'Jaén', lng: -3.7903, lat: 37.7796 },
+      { id: 'CARTAGENA', name: 'Cartagena', lng: -0.9864, lat: 37.6057 },
+      { id: 'RONDA', name: 'Ronda', lng: -5.1612, lat: 36.7462 },
+      { id: 'ALBARRACIN', name: 'Albarracín', lng: -1.4446, lat: 40.4086 },
+      { id: 'CUDILLERO', name: 'Cudillero', lng: -6.1459, lat: 43.5623 },
+      { id: 'FRIGILIANA', name: 'Frigiliana', lng: -3.8949, lat: 36.7897 },
+      { id: 'COMILLAS', name: 'Comillas', lng: -4.2908, lat: 43.3867 },
+      { id: 'PEDRAZA', name: 'Pedraza', lng: -3.8114, lat: 41.1306 },
+      { id: 'MORELLA', name: 'Morella', lng: -0.1004, lat: 40.6193 },
+      { id: 'BEGET', name: 'Besalú', lng: 2.6997, lat: 42.1986 },
+      { id: 'CADAQUES', name: 'Cadaqués', lng: 3.2776, lat: 42.2889 },
+      { id: 'PEÑISCOLA', name: 'Peñíscola', lng: 0.4063, lat: 40.3578 },
+      { id: 'TRUJILLO', name: 'Trujillo', lng: -5.8819, lat: 39.4606 },
+      { id: 'LAGUARDIA', name: 'Laguardia', lng: -2.5844, lat: 42.5546 },
+      { id: 'GUADALEST', name: 'El Castell de Guadalest', lng: -0.1989, lat: 38.6761 },
+      { id: 'ALCALA_JUCAR', name: 'Alcalá del Júcar', lng: -1.4294, lat: 39.1924 },
+      { id: 'SETENIL', name: 'Setenil de las Bodegas', lng: -5.1815, lat: 36.8622 },
+      { id: 'HONDARRIBIA', name: 'Hondarribia', lng: -1.7955, lat: 43.3627 },
+      { id: 'RIBADEO', name: 'Ribadeo', lng: -7.0402, lat: 43.5370 },
+      { id: 'ALTEA', name: 'Altea', lng: -0.0513, lat: 38.5989 },
+      { id: 'CHINCHON', name: 'Chinchón', lng: -3.4237, lat: 40.1396 },
+      { id: 'CONSUEGRA', name: 'Consuegra', lng: -3.6096, lat: 39.4622 },
+      { id: 'SIGUENZA', name: 'Sigüenza', lng: -2.6416, lat: 41.0691 },
+      { id: 'MOJACAR', name: 'Mojácar', lng: -1.8511, lat: 37.1404 }
     ];
 
-    const REGALOS_SANTA = [
-      'Teleobjetivo 200-600mm de renos',
-      'Filtro polarizador CPL de nieve',
-      'Batería térmica para madrugones',
-      'Maqueta A350 librea navideña',
-      'Trípode de fibra de carbono escarchado',
-      'Tarjeta SD 256GB V90 exprés',
-      'Gorro térmico de torre de control',
-      'Linterna roja para plataforma',
-      'Libro de pistas históricas de España',
-      'Correa acolchada edición Laponia',
-      'Pera sopladora con cascabel',
-      'Prismáticos 10x42 antiniebla',
-      'Chaleco reflectante dorado',
-      'Termo de café caliente para pista',
-      'Llavero pitot de acero',
-      'Guantes táctiles para disparador',
-      'Funda impermeable de lluvia',
-      'Carta náutica y aeronáutica de regalo',
-      'Miniatura Boeing 747 trineo',
-      'Cronómetro de aproximación'
-    ];
-
-    const MENSAJES_REGALOS_SANTA = [
-      '¡Ho, ho, ho! Dejé este regalo al terminar el trayecto para los spotters que madrugan junto a la valla.',
-      '¡Feliz Navidad! Que este detalle te acompañe en tu próximo amanecer con luz limpia en cabecera.',
-      'Un pequeño obsequio del saco de Santa Spotty: ¡nunca te falte batería ni buen encuadre!',
-      'Lo dejé justo aquí al llegar a destino. ¡Cielos despejados y tráfico interesante!',
-      'Para tu mochila fotográfica: ¡que el viento siempre sople a favor de tus fotos!',
-      '¡Ho, ho, ho! Un recuerdo navideño de este tramo por España para toda la comunidad.',
-      'Si escuchas torre esta noche, dile a Santa que siga repartiendo buenos encuadres.',
-      '¡Feliz vuelo y feliz spotting! Este regalo es para quien espera el último avión del día.',
-      'Dejado con cariño en este destino: ¡que nunca se te escape un heavy!',
-      'Un detalle del Polo Norte aeronáutico: ¡buen pulso y cero contraluz!',
-      '¡Ho, ho, ho! Parada técnica de renos y regalo listo para quien pase por aquí.',
-      'Que en tu tarjeta de memoria nunca falte espacio para un especial.',
-      'Un obsequio de ruta: ¡a disfrutar de las pistas y del buen ambiente!',
-      '¡Feliz Navidad, spotter! Aquí tienes un extra para tu próxima sesión.',
-      'Lo dejé al completar el tramo: ¡que la luz dorada te acompañe!',
-      'Para los que aguantan el frío con el teleobjetivo listo: ¡gracias por compartir!',
-      '¡Ho, ho, ho! Un regalo rápido antes de encender el próximo tramo.',
-      'Que este detalle te traiga aproximaciones espectaculares este año.',
-      'Dejado en destino por Santa Spotty: ¡vuela alto y dispara mejor!',
-      'Un recuerdo de esta escala: ¡nos vemos en la próxima pista!',
-      '¡Feliz Navidad! Que tus ráfagas sean precisas y tus capturas memorables.',
-      'Aquí queda este regalo navideño: ¡disfrútalo con un buen café!',
-      'Un guiño desde el trineo: ¡que no falte el radar ni la ilusión!',
-      '¡Ho, ho, ho! Regalo aterrizado en este tramo para la familia spotter.',
-      'Para tu rincón de observación: ¡que siempre haya un avión digno de portada!',
-      'Un detalle del saco rojo: ¡felices fiestas entre fuselajes!',
-      'Lo dejé al llegar: ¡que el sol esté siempre a tu espalda!',
-      '¡Feliz Navidad! Un pequeño premio por recorrer el mapa con nosotros.',
-      'Que este regalo te inspire tu próxima serie fotográfica.',
-      '¡Ho, ho, ho! Tramo completado y sorpresa entregada.',
-      'Para el spotter viajero: ¡que cada escala traiga una buena historia!',
-      'Un obsequio de Santa Spotty: ¡cero calima y máxima nitidez!',
-      'Aquí te espera este detalle: ¡que tengas un aterrizaje suave!',
-      '¡Felices fiestas! Que el tráfico de hoy te sorprenda.',
-      'Dejado en este punto al cerrar ruta: ¡a seguir sumando capturas!',
-      'Un regalo con olor a queroseno y turrón: ¡disfrútalo!',
-      '¡Ho, ho, ho! Otro destino tachado y un regalo más en el mapa.',
-      'Para tu bitácora: ¡que nunca falte un buen mirador!',
-      'Un detalle navideño de paso por España: ¡gracias por estar ahí!',
-      '¡Feliz Navidad! Que la próxima foto sea la mejor de tu archivo.',
-      'Lo dejé al terminar el recorrido: ¡que la suerte te acompañe!',
-      'Un pequeño regalo para iluminar tus sesiones nocturnas.',
-      '¡Ho, ho, ho! Renos descansando y regalo listo para abrir.',
-      'Que este obsequio te traiga madrugones épicos en cabecera.',
-      'Dejado con espíritu navideño: ¡feliz spotting en familia!',
-      'Un recuerdo de Santa Spotty: ¡siempre atento al cielo!',
-      '¡Feliz Navidad! Un extra para tu equipo de observación.',
-      'Aquí queda este regalo: ¡que cada despegue te emocione!',
-      'Un detalle de la ruta: ¡nos vemos en el siguiente tramo!',
-      '¡Ho, ho, ho! Regalo depositado en destino con mucho cariño.',
-      'Para los amantes de la aviación: ¡que nunca falte la pasión!',
-      'Un obsequio navideño: ¡que tus encuadres salgan clavados!',
-      'Dejado al llegar: ¡felices fiestas desde las alturas!',
-      '¡Feliz Navidad! Que este detalle te acompañe en cada viaje.',
-      'Un regalo del saco: ¡a celebrar la aviación en buena compañía!',
-      'Aquí tienes una sorpresa de Santa Spotty: ¡buen vuelo!',
-      '¡Ho, ho, ho! Tramo cerrado con regalo incluido.',
-      'Para tu próxima salida: ¡que el cielo te regale un espectáculo!',
-      'Un detalle de Navidad: ¡gracias por hacer crecer esta comunidad!',
-      'Dejado en este destino: ¡que nunca te falte un buen café!',
-      '¡Feliz Navidad! Un pequeño tesoro para tu colección.',
-      '¡Ho, ho, ho! Regalo listo para quien lo descubra en el mapa.',
-      'Que este obsequio te traiga días de pista inolvidables.',
-      'Un saludo navideño de Santa Spotty: ¡hasta la próxima parada!',
-      '¡Felices fiestas! Este regalo es tuyo al final del trayecto.'
-    ];
-
-    const DEFAULT_AVATAR_CFG = { enabled: false, avatar: 'camara', speedKmh: 20, scheduledRoute: null, routeQueue: [], santaGiftsEnabled: false };
+    const DEFAULT_AVATAR_CFG = { enabled: false, avatar: 'camara', speedKmh: 20, scheduledRoute: null, routeQueue: [] };
 
     const MENSAJES_SANTA = [
       '¡Ho, ho, ho! SANTA SPOTTY recorre toda España con un saco lleno de objetivos luminosos, filtros polarizadores, tarjetas rápidas y maquetas de aviones comerciales para los spotters.',
@@ -1566,10 +1521,10 @@
     let avatarTelemetryTimer = null;
     let sessionCompletedLegs = 0;
     let lastTrackedLegKey = '';
-    let santaGifts = [];
-    let santaGiftMarkers = [];
 
     function obtenerVelocidadEfectivaKmh(stateObj = avatarState) {
+      if (stateObj && stateObj.mode === 'dining') return 0;
+      if (stateObj && stateObj.mode === 'city_walk') return CITY_WALK_SPEED_KMH;
       if (stateObj && stateObj.mode === 'flight') return FLIGHT_SPEED_KMH;
       const kmh = Number(publicAvatarConfig.speedKmh);
       return !Number.isNaN(kmh) && kmh >= 5 && kmh <= 250 ? kmh : 20;
@@ -1605,7 +1560,7 @@
     }
 
     function actualizarOrientacionAvatarPorGiroMapa() {
-      if (!avatarState || !Array.isArray(avatarState.coords) || avatarState.coords.length < 2) return;
+      if (!avatarState || avatarState.mode === 'dining' || !Array.isArray(avatarState.coords) || avatarState.coords.length < 2) return;
       const elapsedSec = Math.max(0, (Date.now() - (avatarState.startTimeMs || Date.now())) / 1000);
       const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
       if (avatarState.mode === 'flight') {
@@ -1645,8 +1600,7 @@
           avatar: av,
           speedKmh: !Number.isNaN(speed) && speed >= 5 && speed <= 250 ? speed : 20,
           scheduledRoute: parsed.scheduledRoute || null,
-          routeQueue: Array.isArray(parsed.routeQueue) ? parsed.routeQueue : [],
-          santaGiftsEnabled: Boolean(parsed.santaGiftsEnabled)
+          routeQueue: Array.isArray(parsed.routeQueue) ? parsed.routeQueue : []
         };
       } catch (_) {
         const str = String(rawVal).trim().toLowerCase();
@@ -1679,84 +1633,6 @@
       } catch (_) {}
     }
 
-    function renderizarRegalosSantaEnMapa() {
-      santaGiftMarkers.forEach(m => m.remove());
-      santaGiftMarkers = [];
-      if (!publicAvatarConfig.enabled || publicAvatarConfig.avatar !== 'santa' || !publicAvatarConfig.santaGiftsEnabled) return;
-      santaGifts.forEach(gift => {
-        if (typeof gift.lat !== 'number' || typeof gift.lng !== 'number') return;
-        const el = document.createElement('div');
-        el.className = 'santa-gift-marker';
-        el.textContent = '🎁';
-        el.title = gift.giftName || 'Regalo de Santa';
-        el.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          abrirTarjetaRegaloSanta(gift);
-        });
-        santaGiftMarkers.push(new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat([gift.lng, gift.lat]).addTo(map));
-      });
-    }
-
-    function abrirTarjetaRegaloSanta(gift) {
-      document.getElementById('santaGiftTitle').textContent = '🎁 Regalo de Santa Spotty';
-      document.getElementById('santaGiftSub').textContent = gift.destination || 'Destino';
-      document.getElementById('santaGiftName').textContent = gift.giftName || 'Sorpresa navideña';
-      document.getElementById('santaGiftMessage').textContent = gift.message || MENSAJES_REGALOS_SANTA[0];
-      abrirModal('santaGiftModal');
-    }
-
-    async function cargarRegalosSanta() {
-      try {
-        const { data, error } = await sb.from('app_config').select('value').eq('key', SANTA_GIFTS_KEY).limit(1);
-        if (!error && Array.isArray(data) && data.length > 0 && typeof data[0].value === 'string') {
-          const parsed = JSON.parse(data[0].value);
-          santaGifts = Array.isArray(parsed) ? parsed : [];
-        } else {
-          santaGifts = [];
-        }
-      } catch (_) {
-        santaGifts = [];
-      }
-      renderizarRegalosSantaEnMapa();
-    }
-
-    async function dejarRegaloSantaEnDestino(st) {
-      if (!publicAvatarConfig.enabled || publicAvatarConfig.avatar !== 'santa' || !publicAvatarConfig.santaGiftsEnabled || !st) return;
-      const lastCoord = Array.isArray(st.coords) && st.coords.length > 0 ? st.coords[st.coords.length - 1] : null;
-      const aero = buscarAeropuertoPorCodigo(st.toId);
-      const hub = SPAIN_ROAD_HUBS.find(h => h.id === st.toId);
-      const lng = lastCoord ? lastCoord[0] : (aero?.center?.[0] ?? hub?.lng);
-      const lat = lastCoord ? lastCoord[1] : (aero?.center?.[1] ?? hub?.lat);
-      if (typeof lng !== 'number' || typeof lat !== 'number') return;
-
-      const legId = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
-      if (santaGifts.some(g => g.legId === legId)) return;
-
-      const giftName = REGALOS_SANTA[Math.floor(Math.random() * REGALOS_SANTA.length)];
-      const message = MENSAJES_REGALOS_SANTA[Math.floor(Math.random() * MENSAJES_REGALOS_SANTA.length)];
-      const destination = st.toLabel || aero?.label || hub?.name || st.toId || 'Destino';
-
-      santaGifts.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        legId,
-        lng,
-        lat,
-        destination,
-        giftName,
-        message,
-        createdAt: new Date().toISOString()
-      });
-      santaGifts = santaGifts.slice(-80);
-      renderizarRegalosSantaEnMapa();
-
-      try {
-        await sb.from('app_config').upsert(
-          { key: SANTA_GIFTS_KEY, value: JSON.stringify(santaGifts), updated_at: new Date().toISOString() },
-          { onConflict: 'key' }
-        );
-      } catch (_) {}
-    }
-
     function esMismoEstadoGlobal(a, b) {
       if (!a || !b) return false;
       return (
@@ -1784,6 +1660,9 @@
     }
 
     function obtenerCoordenadasActualesAvatar() {
+      if (avatarState && avatarState.mode === 'dining' && avatarState.diningVenue) {
+        return { lng: avatarState.diningVenue.lng, lat: avatarState.diningVenue.lat };
+      }
       if (publicAvatarMarker && publicAvatarMarker.getLngLat) {
         const ll = publicAvatarMarker.getLngLat();
         if (ll && typeof ll.lng === 'number' && typeof ll.lat === 'number') {
@@ -1809,6 +1688,8 @@
     }
 
     function obtenerProximaParadaTexto() {
+      if (avatarState && avatarState.mode === 'city_walk') return '🍽️ Parada comida';
+      if (avatarState && avatarState.mode === 'dining') return '➡️ Siguiente destino';
       const queue = Array.isArray(publicAvatarConfig.routeQueue) ? publicAvatarConfig.routeQueue : [];
       if (queue.length > 0 && avatarState && typeof avatarState.queueIndex === 'number') {
         const nextItem = queue[avatarState.queueIndex + 1];
@@ -1817,8 +1698,8 @@
           return aero ? aero.code : nextItem.to;
         }
       }
-      if (avatarState && avatarState.mode === 'flight') return 'Ruta carretera';
-      return 'Escala / Enlace';
+      if (avatarState && avatarState.mode === 'flight') return 'Paseo por ciudad';
+      return 'Paseo por destino';
     }
 
     function obtenerSpotMasCercanoTexto(lat, lng) {
@@ -1834,18 +1715,111 @@
       return km < 1 ? `${Math.round(best.d)} m` : `${km.toFixed(1)} km`;
     }
 
+    function generarMenuPorTipoNegocio(typeLabel) {
+      const t = String(typeLabel || '').toLowerCase();
+      let items;
+      if (t.includes('cafeter')) {
+        items = [
+          'Café con leche y tostada con tomate y aceite',
+          'Bocadillo de jamón ibérico y zumo natural',
+          'Cortado y croissant recién horneado',
+          'Capuchino y pincho de tortilla española'
+        ];
+      } else if (t.includes('panader') || t.includes('pastel')) {
+        items = [
+          'Empanada gallega y bebida fría',
+          'Bocadillo de lomo en pan de masa madre',
+          'Napolitana de chocolate y café con leche',
+          'Coca salada artesanal y refresco'
+        ];
+      } else {
+        items = [
+          'Menú del día: ensalada, paella y postre casero',
+          'Tortilla de patatas, pan con tomate y bebida',
+          'Tabla de tapas variadas y agua mineral',
+          'Lomo a la plancha con patatas y café',
+          'Sopa castellana, merluza a la romana y fruta'
+        ];
+      }
+      const selectedIndex = Math.floor(Math.random() * items.length);
+      return { items, selected: items[selectedIndex] };
+    }
+
     function actualizarTelemetriaModalAvatar() {
       const modal = document.getElementById('avatarMessageModal');
       if (!modal || !modal.classList.contains('open')) return;
 
       const type = obtenerTipoAvatarActivoEnMapa();
       const isSanta = type === 'santa';
-      const isFlying = Boolean(avatarState && avatarState.mode === 'flight');
+      const mode = avatarState?.mode || 'walk';
+      const isFlying = mode === 'flight';
+      const isCityWalk = mode === 'city_walk';
+      const isDining = mode === 'dining';
       const pos = obtenerCoordenadasActualesAvatar();
+      const cityName = avatarState?.toLabel || avatarState?.cityName || 'España';
+
+      const subEl = document.getElementById('avatarModalSub');
+      if (subEl) {
+        if (isDining) {
+          const placeName = avatarState?.diningVenue?.name || 'Restaurante local';
+          subEl.textContent = `Comiendo en ${placeName} (${cityName}) · Escala 30 min`;
+        } else if (isCityWalk) {
+          subEl.textContent = `Caminando por las calles de ${cityName} · ${CITY_WALK_SPEED_KMH} km/h`;
+        } else if (isFlying) {
+          subEl.textContent = `Vuelo: ${avatarState?.fromLabel || ''} → ${cityName} · ${FLIGHT_SPEED_KMH} km/h`;
+        } else {
+          subEl.textContent = `En ruta hacia ${cityName} · ${obtenerVelocidadEfectivaKmh(avatarState)} km/h`;
+        }
+      }
+
+      const tagEl = document.getElementById('avatarModalTag');
+      if (tagEl) {
+        if (isDining) {
+          tagEl.className = 'avatar-msg-tag dining';
+          tagEl.textContent = '🍽️ Escala para comer (30 min)';
+        } else if (isCityWalk) {
+          tagEl.className = 'avatar-msg-tag';
+          tagEl.textContent = `🚶 Explorando ${cityName}`;
+        } else if (isFlying) {
+          tagEl.className = 'avatar-msg-tag';
+          tagEl.textContent = '✈️ En vuelo entre aeropuertos';
+        } else {
+          tagEl.className = `avatar-msg-tag ${isSanta ? 'xmas' : ''}`.trim();
+          tagEl.textContent = isSanta ? '🎄 Navidad · Saco de regalos' : '✈️ Spotting · En carretera';
+        }
+      }
+
+      const diningBanner = document.getElementById('avatarDiningBanner');
+      if (diningBanner) {
+        if (isDining && avatarState?.diningVenue) {
+          const v = avatarState.diningVenue;
+          const remSec = Math.max(0, ((avatarState.endTimeMs || Date.now()) - Date.now()) / 1000);
+          const menuItems = Array.isArray(v.menuItems) && v.menuItems.length > 0 ? v.menuItems : [];
+          const selectedDish = v.selectedDish || menuItems[0] || '';
+          const menuHtml = menuItems.length > 0
+            ? `<div class="avatar-dining-menu">
+                <div class="avatar-dining-menu-title">📋 Menú del lugar (seleccionó ✓):</div>
+                <ul class="avatar-dining-menu-list">
+                  ${menuItems.map(item => {
+                    const isSel = item === selectedDish;
+                    return `<li class="${isSel ? 'is-selected' : ''}">${isSel ? '✅ ' : '• '}${escapeHtml(item)}</li>`;
+                  }).join('')}
+                </ul>
+              </div>`
+            : '';
+          diningBanner.classList.add('show');
+          diningBanner.innerHTML = `🍽️ <strong>Parada para comer en:</strong> ${escapeHtml(v.name)}<br/>📍 ${escapeHtml(v.typeLabel || 'Negocio local')} en <strong>${escapeHtml(cityName)}</strong> · Restan <strong>${formatearEtaCorta(remSec)}</strong> para continuar ruta.${menuHtml}`;
+        } else {
+          diningBanner.classList.remove('show');
+          diningBanner.innerHTML = '';
+        }
+      }
 
       const gearChip = document.getElementById('avatarGearChip');
       if (gearChip) {
-        if (isFlying) gearChip.textContent = '✈️ FL240 · Modo vuelo';
+        if (isDining) gearChip.textContent = '☕ Descanso · Reponiendo fuerzas';
+        else if (isFlying) gearChip.textContent = '✈️ FL240 · Modo vuelo';
+        else if (isCityWalk) gearChip.textContent = '👟 Paseo urbano · 1h mín.';
         else if (isSanta) gearChip.textContent = '🎅 Saco navideño · Spotting';
         else {
           const gIdx = Math.floor(Date.now() / 25000) % EQUIPO_SPOTTY.length;
@@ -1853,24 +1827,46 @@
         }
       }
 
-      const totalMeters = Number(avatarState?.totalMeters || 0);
-      const mps = obtenerVelocidadAvatarMps(avatarState);
-      const elapsedSec = avatarState?.startTimeMs ? Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000) : 0;
-      const traveled = Math.min(totalMeters, elapsedSec * mps);
-      const remainingMeters = Math.max(0, totalMeters - traveled);
-      const pct = totalMeters > 0 ? Math.max(0, Math.min(100, Math.round((traveled / totalMeters) * 100))) : 0;
-      const etaSec = mps > 0 ? remainingMeters / mps : 0;
+      let pct = 0;
+      let progLabel = '';
+      let etaLabel = '';
+
+      if (isDining) {
+        const durMs = Math.max(1000, Number(avatarState?.durationMs || DINING_STOP_DURATION_MS));
+        const elapsedMs = Math.max(0, Date.now() - (avatarState?.startTimeMs || Date.now()));
+        const remSec = Math.max(0, (durMs - elapsedMs) / 1000);
+        pct = Math.max(0, Math.min(100, Math.round((elapsedMs / durMs) * 100)));
+        progLabel = `Descanso comida: ${pct}% · ${avatarState?.diningVenue?.name || cityName}`;
+        etaLabel = `Sale en ${formatearEtaCorta(remSec)}`;
+      } else if (isCityWalk) {
+        const durMs = Math.max(1000, Number(avatarState?.durationMs || CITY_EXPLORE_DURATION_MS));
+        const elapsedMs = Math.max(0, Date.now() - (avatarState?.startTimeMs || Date.now()));
+        const remSec = Math.max(0, (durMs - elapsedMs) / 1000);
+        pct = Math.max(0, Math.min(100, Math.round((elapsedMs / durMs) * 100)));
+        progLabel = `Paseo por ${cityName}: ${pct}%`;
+        etaLabel = `Restan ${formatearEtaCorta(remSec)}`;
+      } else {
+        const totalMeters = Number(avatarState?.totalMeters || 0);
+        const mps = obtenerVelocidadAvatarMps(avatarState);
+        const elapsedSec = avatarState?.startTimeMs ? Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000) : 0;
+        const traveled = Math.min(totalMeters, elapsedSec * mps);
+        const remainingMeters = Math.max(0, totalMeters - traveled);
+        pct = totalMeters > 0 ? Math.max(0, Math.min(100, Math.round((traveled / totalMeters) * 100))) : 0;
+        const etaSec = mps > 0 ? remainingMeters / mps : 0;
+        progLabel = `Tramo: ${pct}% · ${(remainingMeters / 1000).toFixed(1)} km restantes`;
+        etaLabel = totalMeters > 0 ? `ETA ${formatearEtaCorta(etaSec)}` : 'ETA --';
+      }
 
       const fillEl = document.getElementById('avatarProgressFill');
       if (fillEl) fillEl.style.width = `${pct}%`;
       const progText = document.getElementById('avatarProgressText');
-      if (progText) progText.textContent = `Tramo: ${pct}% · ${(remainingMeters / 1000).toFixed(1)} km restantes`;
+      if (progText) progText.textContent = progLabel;
       const etaText = document.getElementById('avatarEtaText');
-      if (etaText) etaText.textContent = totalMeters > 0 ? `ETA ${formatearEtaCorta(etaSec)}` : 'ETA --';
+      if (etaText) etaText.textContent = etaLabel;
 
       const nextLabel = document.getElementById('avatarNextLabel');
       const nextVal = document.getElementById('avatarNextVal');
-      if (nextLabel) nextLabel.textContent = isFlying ? '🛬 Tras aterrizar' : '⏭️ Próxima';
+      if (nextLabel) nextLabel.textContent = isDining ? '⏭️ Luego' : (isCityWalk ? '⏭️ Escala' : (isFlying ? '🛬 Tras aterrizar' : '⏭️ Al llegar'));
       if (nextVal) nextVal.textContent = obtenerProximaParadaTexto();
 
       const nearestEl = document.getElementById('avatarNearestSpotVal');
@@ -1886,8 +1882,8 @@
 
       const logEl = document.getElementById('avatarLogbookSub');
       if (logEl) {
-        const histCount = Array.isArray(avatarState?.visitedLegs) ? avatarState.visitedLegs.length : 0;
-        logEl.textContent = `Bitácora: ${sessionCompletedLegs} en sesión · ${histCount} enlaces en ruta`;
+        const visitedCount = Array.isArray(avatarState?.visitedCities) ? avatarState.visitedCities.length : 0;
+        logEl.textContent = `Bitácora: ${visitedCount}/${SPAIN_ROAD_HUBS.length} ciudades/pueblos visitados · ${sessionCompletedLegs} tramos en sesión`;
       }
     }
 
@@ -2118,6 +2114,72 @@
       return fotos;
     }
 
+    async function buscarFotosLocalYAlrededores(venueName, cityName, regionName, lat, lng) {
+      const fotos = [];
+      const seen = new Set();
+
+      function agregarFoto(url, caption) {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        fotos.push({ url, caption: limpiarTextoSinEnlaces(caption || venueName || cityName || 'Alrededores') });
+      }
+
+      if (venueName) {
+        const querys = [
+          cityName ? `${venueName} ${cityName}` : venueName,
+          venueName
+        ];
+        for (const q of querys) {
+          try {
+            const searchUrl = `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=&format=json&origin=*`;
+            const sRes = await fetch(searchUrl);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              const hits = (sData?.query?.search || []).slice(0, 2);
+              for (const hit of hits) {
+                const mediaUrl = `https://es.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(hit.title)}`;
+                const mRes = await fetch(mediaUrl);
+                if (mRes.ok) {
+                  const mData = await mRes.json();
+                  for (const item of (mData?.items || [])) {
+                    if (item?.type !== 'image') continue;
+                    const src = item?.srcset?.[item.srcset.length - 1]?.src || item?.srcset?.[0]?.src || '';
+                    const fullUrl = src.startsWith('//') ? 'https:' + src : src;
+                    if (!fullUrl || /\.(svg|ogg|ogv|webm)$/i.test(fullUrl)) continue;
+                    agregarFoto(fullUrl, item?.caption?.text || hit.title);
+                    if (fotos.length >= 6) break;
+                  }
+                }
+                if (fotos.length >= 6) break;
+              }
+            }
+          } catch (_) {}
+          if (fotos.length >= 6) break;
+        }
+      }
+
+      if (fotos.length < 4) {
+        try {
+          const geoUrl = `https://es.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=1200&ggslimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+          const res = await fetch(geoUrl);
+          if (res.ok) {
+            const data = await res.json();
+            for (const p of Object.values(data?.query?.pages || {})) {
+              if (p?.thumbnail?.source) agregarFoto(p.thumbnail.source, p.title || 'Alrededores del local');
+              if (fotos.length >= 6) break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (fotos.length === 0) {
+        const fallback = await buscarFotosLugarEnWikipedia(cityName, regionName, lat, lng);
+        fallback.forEach(f => agregarFoto(f.url, f.caption));
+      }
+
+      return fotos;
+    }
+
     function actualizarBotonesSeccionAvatar() {
       const btnStory = document.getElementById('btnToggleWhereGoing');
       const btnPhotos = document.getElementById('btnToggleMyPhotos');
@@ -2156,18 +2218,22 @@
       const pos = obtenerCoordenadasActualesAvatar();
       const type = obtenerTipoAvatarActivoEnMapa();
       const nombreAvatar = obtenerNombreAvatar(type);
+      const isDining = Boolean(avatarState && avatarState.mode === 'dining' && avatarState.diningVenue);
 
       document.getElementById('placePhotosTitle').textContent = `🖼️ Mis fotos · ${nombreAvatar}`;
-      document.getElementById('placePhotosSub').textContent = forceRefresh ? 'Actualizando imágenes del lugar...' : 'Buscando imágenes del lugar...';
-      document.getElementById('placePhotosGrid').innerHTML = '<div class="place-photo-caption">Cargando fotos del recorrido...</div>';
+      document.getElementById('placePhotosSub').textContent = forceRefresh ? 'Actualizando imágenes...' : (isDining ? `Buscando fotos de ${avatarState.diningVenue.name} y sus alrededores...` : 'Buscando imágenes del lugar...');
+      document.getElementById('placePhotosGrid').innerHTML = '<div class="place-photo-caption">Cargando fotos...</div>';
 
       const lugar = await detectarCiudadOPuebloActual(pos.lat, pos.lng);
-      const etiquetaLugar = lugar.name
-        ? (lugar.region ? `${lugar.name} (${lugar.region})` : lugar.name)
-        : 'Zona en ruta';
+      const cityName = avatarState?.cityName || avatarState?.toLabel || lugar.name || 'la zona';
+      const etiquetaLugar = isDining
+        ? `${avatarState.diningVenue.name} · ${cityName}`
+        : (lugar.name ? (lugar.region ? `${lugar.name} (${lugar.region})` : lugar.name) : 'Zona en ruta');
       document.getElementById('placePhotosSub').textContent = etiquetaLugar;
 
-      const fotos = await buscarFotosLugarEnWikipedia(lugar.name, lugar.region, pos.lat, pos.lng);
+      const fotos = isDining
+        ? await buscarFotosLocalYAlrededores(avatarState.diningVenue.name, cityName, lugar.region, pos.lat, pos.lng)
+        : await buscarFotosLugarEnWikipedia(lugar.name, lugar.region, pos.lat, pos.lng);
       const grid = document.getElementById('placePhotosGrid');
 
       if (!fotos || fotos.length === 0) {
@@ -2258,17 +2324,8 @@
       const isFlying = avatarState && avatarState.mode === 'flight';
       const pool = isSanta ? MENSAJES_SANTA : MENSAJES_SPOTTER_SOLITARIO;
       const idx = Math.floor(Date.now() / 15000) % pool.length;
-      const speed = obtenerVelocidadEfectivaKmh(avatarState);
 
-      document.getElementById('avatarModalTitle').textContent = `${isFlying ? '✈️' : (isSanta ? '🎅' : '📷')} ${nombre}`;
-      const origenName = avatarState?.fromLabel || SPAIN_ROAD_HUBS.find(h => h.id === avatarState?.fromId)?.name || 'España';
-      const destinoName = avatarState?.toLabel || SPAIN_ROAD_HUBS.find(h => h.id === avatarState?.toId)?.name || 'España';
-      document.getElementById('avatarModalSub').textContent = `${isFlying ? 'Vuelo entre aeropuertos' : 'Ruta por España'}: ${origenName} → ${destinoName} · ${speed} km/h`;
-
-      const tagEl = document.getElementById('avatarModalTag');
-      tagEl.className = `avatar-msg-tag ${isSanta ? 'xmas' : ''}`.trim();
-      tagEl.textContent = isFlying ? '✈️ En vuelo entre aeropuertos' : (isSanta ? '🎄 Navidad · Saco de regalos' : '✈️ Spotting · Fotografía y Aviación');
-
+      document.getElementById('avatarModalTitle').textContent = `${isFlying ? '✈️' : (avatarState?.mode === 'dining' ? '🍽️' : (isSanta ? '🎅' : '📷'))} ${nombre}`;
       const portraitEl = document.getElementById('avatarModalPortrait');
       if (portraitEl) {
         portraitEl.innerHTML = isFlying
@@ -2463,7 +2520,6 @@
           <path d="M118 40 C132 32, 154 38, 158 58 L120 58 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.8"/>
           <path d="M150 42 C164 36, 186 42, 194 60 L154 60 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8"/>
           <path d="M154 60 L168 72 L186 72 L178 54 Z" fill="#15803d" stroke="#052e16" stroke-width="1.6"/>
-
           <path d="M92 62 L100 28 C102 18, 116 14, 130 18 L138 62 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
           <path d="M98 28 L132 28" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round"/>
           <path d="M94 48 L136 48" stroke="#1e293b" stroke-width="6.5"/>
@@ -2541,25 +2597,38 @@
 
     function actualizarAspectoAvatarPublico() {
       const type = publicAvatarConfig.avatar || 'camara';
-      const isFlying = Boolean(avatarState && avatarState.mode === 'flight');
+      const mode = avatarState?.mode || 'walk';
+      const isFlying = mode === 'flight';
+      const isDining = mode === 'dining';
       const el = publicAvatarMarker && publicAvatarMarker.getElement && publicAvatarMarker.getElement();
       if (el) el.dataset.avatarType = type;
       const labelEl = document.getElementById('publicAvatarLabel');
       if (labelEl) {
-        labelEl.textContent = isFlying
-          ? `✈️ ${avatarState.fromId || ''}→${avatarState.toId || ''}`
-          : obtenerNombreAvatar(type);
+        if (isDining) {
+          labelEl.textContent = `🍽️ ${avatarState?.diningVenue?.name || avatarState?.toLabel || 'Comiendo'}`;
+        } else if (isFlying) {
+          labelEl.textContent = `✈️ ${avatarState.fromId || ''}→${avatarState.toId || ''}`;
+        } else if (mode === 'city_walk') {
+          labelEl.textContent = `🚶 ${avatarState?.toLabel || 'Paseando'}`;
+        } else {
+          labelEl.textContent = obtenerNombreAvatar(type);
+        }
       }
       const stage = document.getElementById('publicAvatarStage');
       if (stage) {
         if (isFlying) {
           stage.innerHTML = renderizarSvgAvionEscala(type);
-          stage.classList.remove('is-walking', 'flip-x', 'is-sleigh-rig');
+          stage.classList.remove('is-walking', 'is-dining', 'flip-x', 'is-sleigh-rig');
           stage.classList.add('is-flying');
           stage.style.setProperty('--plane-angle', `${publicPlaneAngleDeg.toFixed(1)}deg`);
+        } else if (isDining) {
+          stage.innerHTML = renderizarSvgAvatarPublico(type);
+          stage.classList.remove('is-flying', 'is-walking', 'is-sleigh-rig');
+          stage.classList.toggle('flip-x', !publicAvatarFacingRight);
+          stage.classList.add('is-dining');
         } else {
           stage.innerHTML = renderizarSvgAvatarPublico(type);
-          stage.classList.remove('is-flying', 'is-sleigh-rig');
+          stage.classList.remove('is-flying', 'is-dining', 'is-sleigh-rig');
           stage.classList.toggle('flip-x', !publicAvatarFacingRight);
           stage.classList.add('is-walking');
         }
@@ -2603,31 +2672,96 @@
       return AEROPUERTOS_ESPANA.find(a => a.code === code && a.code !== 'OTHER') || null;
     }
 
-    function elegirSiguienteHubEnEspana(fromHub, visitedSet) {
-      const sameCityStreets = SPAIN_ROAD_HUBS.filter(
-        h => h.id !== fromHub.id && h.name.split(' · ')[0] === fromHub.name.split(' · ')[0]
-      );
-      if (sameCityStreets.length > 0 && Math.random() < 0.55) {
-        return sameCityStreets[Math.floor(Math.random() * sameCityStreets.length)];
-      }
+    function elegirSiguienteHubEnEspana(fromHub, visitedCitiesSet) {
       const candidates = SPAIN_ROAD_HUBS.filter(h => h.id !== fromHub.id);
-      const unvisited = candidates.filter(h => !visitedSet.has(`${fromHub.id}->${h.id}`) && !visitedSet.has(`${h.id}->${fromHub.id}`));
+      const unvisited = candidates.filter(h => !visitedCitiesSet.has(h.id));
       const pool = unvisited.length > 0 ? unvisited : candidates;
-      if (unvisited.length === 0) visitedSet.clear();
+      if (unvisited.length === 0) {
+        visitedCitiesSet.clear();
+        visitedCitiesSet.add(fromHub.id);
+      }
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
       return shuffled[0] || candidates[0];
     }
 
-    function elegirVueloAutonomoDesdeHub(fromHub) {
+    function elegirVueloAutonomoDesdeHub(fromHub, visitedCitiesSet) {
       const airports = AEROPUERTOS_ESPANA.filter(a => a.code !== 'OTHER');
       if (airports.length < 2) return null;
       const origin = airports.reduce((best, a) => {
         const d = calcularDistanciaMetros(fromHub.lat, fromHub.lng, a.center[1], a.center[0]);
         return !best || d < best.d ? { a, d } : best;
       }, null)?.a || airports[0];
-      const destinos = airports.filter(a => a.code !== origin.code);
-      const dest = destinos[Math.floor(Math.random() * destinos.length)];
+      const candidatos = airports.filter(a => a.code !== origin.code);
+      const noVisitados = candidatos.filter(a => !visitedCitiesSet.has(a.code));
+      const pool = noVisitados.length > 0 ? noVisitados : candidatos;
+      const dest = pool[Math.floor(Math.random() * pool.length)];
       return dest ? { from: origin, to: dest } : null;
+    }
+
+    async function buscarNegocioComidaReal(lat, lng, cityName) {
+      try {
+        const query = encodeURIComponent(`restaurante cafeteria bar ${cityName || ''}`);
+        const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${query}.json?proximity=${lng},${lat}&types=poi&limit=6&language=es&access_token=${encodeURIComponent(mapboxgl.accessToken)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const feats = Array.isArray(data?.features) ? data.features : [];
+          if (feats.length > 0) {
+            const pick = feats[Math.floor(Math.random() * feats.length)];
+            const cat = pick?.properties?.category || '';
+            let typeLabel = 'Restaurante / Bar local';
+            if (/cafe|coffee|cafeter/i.test(cat + ' ' + pick.text)) typeLabel = 'Cafetería';
+            else if (/bakery|panader|pastel/i.test(cat + ' ' + pick.text)) typeLabel = 'Panadería / Pastelería';
+            else if (/restaurant|food|comida|tapas/i.test(cat + ' ' + pick.text)) typeLabel = 'Restaurante';
+            const menu = generarMenuPorTipoNegocio(typeLabel);
+            return {
+              name: pick.text || `Restaurante en ${cityName}`,
+              typeLabel,
+              lng: pick.center?.[0] ?? lng,
+              lat: pick.center?.[1] ?? lat,
+              menuItems: menu.items,
+              selectedDish: menu.selected
+            };
+          }
+        }
+      } catch (_) {}
+
+      const fallbackMenu = generarMenuPorTipoNegocio('Restaurante / Bar local');
+      return {
+        name: `Mesón / Cafetería local de ${cityName || 'la zona'}`,
+        typeLabel: 'Negocio local',
+        lng,
+        lat,
+        menuItems: fallbackMenu.items,
+        selectedDish: fallbackMenu.selected
+      };
+    }
+
+    async function construirRutaCallesRealesCiudad(centerLng, centerLat, targetDistanceMeters = 4500) {
+      const waypoints = [[centerLng, centerLat]];
+      const numStops = 6;
+      for (let i = 0; i < numStops; i++) {
+        const angle = (i / numStops) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+        const radiusM = 350 + Math.random() * 1100;
+        const [wLng, wLat] = destinoPorDistanciaRumbo(centerLat, centerLng, radiusM, (angle * 180) / Math.PI);
+        waypoints.push([wLng, wLat]);
+      }
+      waypoints.push([centerLng, centerLat]);
+
+      try {
+        const coordStr = waypoints.map(p => `${p[0].toFixed(6)},${p[1].toFixed(6)}`).join(';');
+        const url = `https://router.project-osrm.org/route/v1/foot/${coordStr}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const rCoords = data?.routes?.[0]?.geometry?.coordinates;
+          if (Array.isArray(rCoords) && rCoords.length > 5) {
+            return rCoords;
+          }
+        }
+      } catch (_) {}
+
+      return waypoints;
     }
 
     async function cargarEstadoPersistenteAvatar() {
@@ -2652,11 +2786,80 @@
     async function construirTramoDesdeConfigOHub(prevState, finishedAtMs) {
       const latestRemote = await cargarEstadoPersistenteAvatar();
       const baseState = latestRemote || prevState;
+      const nowMs = finishedAtMs || Date.now();
 
-      const visitedSet = new Set(Array.isArray(baseState?.visitedLegs) ? baseState.visitedLegs : []);
+      const visitedLegsSet = new Set(Array.isArray(baseState?.visitedLegs) ? baseState.visitedLegs : []);
+      const visitedCitiesSet = new Set(Array.isArray(baseState?.visitedCities) ? baseState.visitedCities : []);
       const cfgRoute = publicAvatarConfig.scheduledRoute;
       const queue = Array.isArray(publicAvatarConfig.routeQueue) ? publicAvatarConfig.routeQueue : [];
       let roadLegsCount = Number(baseState?.roadLegsCount || 0);
+
+      if (baseState && (baseState.mode === 'walk' || baseState.mode === 'flight')) {
+        const destHub = baseState.mode === 'flight'
+          ? { id: baseState.toId, name: (baseState.toLabel || baseState.toId).split('(')[0].trim(), lng: baseState.coords?.[baseState.coords.length - 1]?.[0] ?? -3.7038, lat: baseState.coords?.[baseState.coords.length - 1]?.[1] ?? 40.4168 }
+          : (SPAIN_ROAD_HUBS.find(h => h.id === baseState.toId) || { id: baseState.toId, name: baseState.toLabel || 'Ciudad', lng: baseState.coords?.[baseState.coords.length - 1]?.[0] ?? -3.7038, lat: baseState.coords?.[baseState.coords.length - 1]?.[1] ?? 40.4168 });
+
+        visitedCitiesSet.add(destHub.id);
+        const streetCoords = await construirRutaCallesRealesCiudad(destHub.lng, destHub.lat);
+        const { cum, total } = construirDistanciasRuta(streetCoords);
+        const diningVenue = await buscarNegocioComidaReal(destHub.lat, destHub.lng, destHub.name);
+
+        const cityWalkState = {
+          mode: 'city_walk',
+          fromId: destHub.id,
+          toId: destHub.id,
+          fromLabel: destHub.name,
+          toLabel: destHub.name,
+          cityName: destHub.name,
+          cityCenter: [destHub.lng, destHub.lat],
+          diningVenue,
+          legKey: baseState.legKey || null,
+          queueIndex: baseState.queueIndex ?? null,
+          roadLegsCount,
+          coords: streetCoords,
+          cumDistances: cum,
+          totalMeters: Math.max(100, total),
+          startTimeMs: nowMs,
+          durationMs: CITY_EXPLORE_DURATION_MS,
+          endTimeMs: nowMs + CITY_EXPLORE_DURATION_MS,
+          visitedLegs: Array.from(visitedLegsSet),
+          visitedCities: Array.from(visitedCitiesSet)
+        };
+        await guardarEstadoSupabaseAvatar(cityWalkState);
+        return cityWalkState;
+      }
+
+      if (baseState && baseState.mode === 'city_walk') {
+        const venue = baseState.diningVenue || await buscarNegocioComidaReal(baseState.cityCenter?.[1] ?? 40.4168, baseState.cityCenter?.[0] ?? -3.7038, baseState.toLabel || baseState.cityName || 'la ciudad');
+        if (!Array.isArray(venue.menuItems) || venue.menuItems.length === 0) {
+          const menu = generarMenuPorTipoNegocio(venue.typeLabel);
+          venue.menuItems = menu.items;
+          venue.selectedDish = menu.selected;
+        }
+        const diningState = {
+          mode: 'dining',
+          fromId: baseState.toId,
+          toId: baseState.toId,
+          fromLabel: baseState.toLabel,
+          toLabel: baseState.toLabel,
+          cityName: baseState.cityName || baseState.toLabel,
+          cityCenter: baseState.cityCenter || [venue.lng, venue.lat],
+          diningVenue: venue,
+          legKey: baseState.legKey || null,
+          queueIndex: baseState.queueIndex ?? null,
+          roadLegsCount,
+          coords: [[venue.lng, venue.lat], [venue.lng, venue.lat]],
+          cumDistances: [0, 0],
+          totalMeters: 0,
+          startTimeMs: nowMs,
+          durationMs: DINING_STOP_DURATION_MS,
+          endTimeMs: nowMs + DINING_STOP_DURATION_MS,
+          visitedLegs: Array.from(visitedLegsSet),
+          visitedCities: Array.from(visitedCitiesSet)
+        };
+        await guardarEstadoSupabaseAvatar(diningState);
+        return diningState;
+      }
 
       let leg = null;
       if (cfgRoute && cfgRoute.from && cfgRoute.to && cfgRoute.from !== cfgRoute.to) {
@@ -2681,20 +2884,16 @@
       }
 
       const fallbackStart = SPAIN_ROAD_HUBS[Math.floor(Math.random() * SPAIN_ROAD_HUBS.length)];
-      const fromHub = (baseState?.mode === 'flight' ? SPAIN_ROAD_HUBS.reduce((best, h) => {
-        const aTo = buscarAeropuertoPorCodigo(baseState.toId);
-        if (!aTo) return best;
-        const d = calcularDistanciaMetros(h.lat, h.lng, aTo.center[1], aTo.center[0]);
-        return !best || d < best.d ? { h, d } : best;
-      }, null)?.h : SPAIN_ROAD_HUBS.find(h => h.id === baseState?.toId)) || fallbackStart;
+      const fromHub = SPAIN_ROAD_HUBS.find(h => h.id === baseState?.toId)
+        || (baseState?.cityCenter ? { id: baseState.toId || 'CUR', name: baseState.toLabel || 'Origen', lng: baseState.cityCenter[0], lat: baseState.cityCenter[1] } : fallbackStart);
 
-      if (!leg && baseState && baseState.mode !== 'flight' && roadLegsCount >= AUTO_FLIGHT_EVERY_N_ROAD_LEGS && Math.random() < 0.65) {
-        const autoFlight = elegirVueloAutonomoDesdeHub(fromHub);
+      if (!leg && baseState && roadLegsCount >= AUTO_FLIGHT_EVERY_N_ROAD_LEGS && Math.random() < 0.55) {
+        const autoFlight = elegirVueloAutonomoDesdeHub(fromHub, visitedCitiesSet);
         if (autoFlight) {
           leg = {
             from: autoFlight.from.code,
             to: autoFlight.to.code,
-            legKey: `auto:${autoFlight.from.code}->${autoFlight.to.code}:${finishedAtMs || Date.now()}`,
+            legKey: `auto:${autoFlight.from.code}->${autoFlight.to.code}:${nowMs}`,
             autoFlight: true
           };
         }
@@ -2715,6 +2914,7 @@
             ]);
           }
           const { cum, total } = construirDistanciasRuta(coords);
+          visitedCitiesSet.add(aFrom.code);
           const nextState = {
             mode: 'flight',
             fromId: aFrom.code,
@@ -2727,16 +2927,19 @@
             coords,
             cumDistances: cum,
             totalMeters: Math.max(10, total),
-            startTimeMs: finishedAtMs || Date.now(),
-            visitedLegs: Array.from(visitedSet)
+            startTimeMs: nowMs,
+            visitedLegs: Array.from(visitedLegsSet),
+            visitedCities: Array.from(visitedCitiesSet)
           };
           await guardarEstadoSupabaseAvatar(nextState);
           return nextState;
         }
       }
 
-      const toHub = elegirSiguienteHubEnEspana(fromHub, visitedSet);
-      visitedSet.add(`${fromHub.id}->${toHub.id}`);
+      visitedCitiesSet.add(fromHub.id);
+      const toHub = elegirSiguienteHubEnEspana(fromHub, visitedCitiesSet);
+      visitedLegsSet.add(`${fromHub.id}->${toHub.id}`);
+      visitedCitiesSet.add(toHub.id);
       roadLegsCount += 1;
 
       let coords = [[fromHub.lng, fromHub.lat], [toHub.lng, toHub.lat]];
@@ -2763,8 +2966,9 @@
         coords,
         cumDistances: cum,
         totalMeters: Math.max(10, total),
-        startTimeMs: finishedAtMs || Date.now(),
-        visitedLegs: Array.from(visitedSet)
+        startTimeMs: nowMs,
+        visitedLegs: Array.from(visitedLegsSet),
+        visitedCities: Array.from(visitedCitiesSet)
       };
       await guardarEstadoSupabaseAvatar(nextState);
       return nextState;
@@ -2775,24 +2979,31 @@
       avatarGeneratingLeg = true;
       try {
         let st = await cargarEstadoPersistenteAvatar();
-        if (!st || !Array.isArray(st.coords) || st.coords.length < 2 || !st.startTimeMs) {
+        if (!st || !st.startTimeMs) {
           st = await construirTramoDesdeConfigOHub(avatarState, Date.now());
         }
         let guard = 0;
-        while (guard < 12) {
+        while (guard < 8) {
           guard++;
-          const mps = obtenerVelocidadAvatarMps(st);
-          const elapsedSec = Math.max(0, (Date.now() - st.startTimeMs) / 1000);
-          const traveledMeters = elapsedSec * mps;
-          if (traveledMeters < (st.totalMeters || 0)) break;
-          await dejarRegaloSantaEnDestino(st);
-          const finishedAtMs = st.startTimeMs + ((st.totalMeters || 0) / mps) * 1000;
-          const nextSt = await construirTramoDesdeConfigOHub(st, finishedAtMs);
-          if (esMismoEstadoGlobal(st, nextSt)) break;
-          const currentKey = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
-          if (lastTrackedLegKey && lastTrackedLegKey !== currentKey) sessionCompletedLegs += 1;
-          lastTrackedLegKey = `${nextSt.mode}:${nextSt.fromId}->${nextSt.toId}:${nextSt.startTimeMs}`;
-          st = nextSt;
+          if (st.mode === 'city_walk' || st.mode === 'dining') {
+            const endMs = st.endTimeMs || (st.startTimeMs + (st.durationMs || (st.mode === 'dining' ? DINING_STOP_DURATION_MS : CITY_EXPLORE_DURATION_MS)));
+            if (Date.now() < endMs) break;
+            const nextSt = await construirTramoDesdeConfigOHub(st, endMs);
+            if (esMismoEstadoGlobal(st, nextSt)) break;
+            st = nextSt;
+          } else {
+            const mps = obtenerVelocidadAvatarMps(st);
+            const elapsedSec = Math.max(0, (Date.now() - st.startTimeMs) / 1000);
+            const traveledMeters = elapsedSec * mps;
+            if (traveledMeters < (st.totalMeters || 0)) break;
+            const finishedAtMs = st.startTimeMs + ((st.totalMeters || 0) / mps) * 1000;
+            const nextSt = await construirTramoDesdeConfigOHub(st, finishedAtMs);
+            if (esMismoEstadoGlobal(st, nextSt)) break;
+            const currentKey = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
+            if (lastTrackedLegKey && lastTrackedLegKey !== currentKey) sessionCompletedLegs += 1;
+            lastTrackedLegKey = `${nextSt.mode}:${nextSt.fromId}->${nextSt.toId}:${nextSt.startTimeMs}`;
+            st = nextSt;
+          }
         }
         const activeKey = `${st.mode}:${st.fromId}->${st.toId}:${st.startTimeMs}`;
         if (!lastTrackedLegKey) lastTrackedLegKey = activeKey;
@@ -2804,9 +3015,19 @@
     }
 
     function posicionarMarcadorEnEstadoActual() {
-      if (!publicAvatarMarker || !avatarState || !Array.isArray(avatarState.coords) || avatarState.coords.length < 2) return;
+      if (!publicAvatarMarker || !avatarState) return;
+      if (avatarState.mode === 'dining' && avatarState.diningVenue) {
+        actualizarAspectoAvatarPublico();
+        publicAvatarMarker.setLngLat([avatarState.diningVenue.lng, avatarState.diningVenue.lat]);
+        return;
+      }
+      if (!Array.isArray(avatarState.coords) || avatarState.coords.length < 2) return;
       const elapsedSec = Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000);
-      const pos = calcularPosicionEnRutaPorDistancia(avatarState, elapsedSec * obtenerVelocidadAvatarMps(avatarState));
+      let distMeters = elapsedSec * obtenerVelocidadAvatarMps(avatarState);
+      if (avatarState.mode === 'city_walk' && avatarState.totalMeters > 0) {
+        distMeters = distMeters % avatarState.totalMeters;
+      }
+      const pos = calcularPosicionEnRutaPorDistancia(avatarState, distMeters);
       if (avatarState.mode === 'flight') {
         publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
         publicPlaneAngleDeg = calcularAnguloPantallaAvion(pos.dx, pos.dy);
@@ -2822,26 +3043,49 @@
         avatarAnimId = null;
         return;
       }
-      if (avatarState && Array.isArray(avatarState.coords) && avatarState.coords.length > 1) {
-        const elapsedSec = Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000);
-        const traveledMeters = elapsedSec * obtenerVelocidadAvatarMps(avatarState);
-        if (traveledMeters >= (avatarState.totalMeters || 0)) {
-          sincronizarTrayectoHastaAhora();
-        } else {
-          const pos = calcularPosicionEnRutaPorDistancia(avatarState, traveledMeters);
-          publicAvatarMarker.setLngLat([pos.lng, pos.lat]);
-          if (avatarState.mode === 'flight') {
-            publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
-            const angle = calcularAnguloPantallaAvion(pos.dx, pos.dy);
-            if (Math.abs(angle - publicPlaneAngleDeg) > 1) {
-              publicPlaneAngleDeg = angle;
-              actualizarAspectoAvatarPublico();
-            }
-          } else {
+      if (avatarState) {
+        if (avatarState.mode === 'dining') {
+          if (avatarState.diningVenue) {
+            publicAvatarMarker.setLngLat([avatarState.diningVenue.lng, avatarState.diningVenue.lat]);
+          }
+          if (Date.now() >= (avatarState.endTimeMs || 0)) {
+            sincronizarTrayectoHastaAhora();
+          }
+        } else if (avatarState.mode === 'city_walk') {
+          if (Date.now() >= (avatarState.endTimeMs || 0)) {
+            sincronizarTrayectoHastaAhora();
+          } else if (Array.isArray(avatarState.coords) && avatarState.coords.length > 1 && avatarState.totalMeters > 0) {
+            const elapsedSec = Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000);
+            const loopedDist = (elapsedSec * obtenerVelocidadAvatarMps(avatarState)) % avatarState.totalMeters;
+            const pos = calcularPosicionEnRutaPorDistancia(avatarState, loopedDist);
+            publicAvatarMarker.setLngLat([pos.lng, pos.lat]);
             const wantRight = calcularFacingPantallaAvatar(pos.dx, pos.dy, pos.lng, pos.lat);
             if (wantRight !== publicAvatarFacingRight) {
               publicAvatarFacingRight = wantRight;
               actualizarAspectoAvatarPublico();
+            }
+          }
+        } else if (Array.isArray(avatarState.coords) && avatarState.coords.length > 1) {
+          const elapsedSec = Math.max(0, (Date.now() - avatarState.startTimeMs) / 1000);
+          const traveledMeters = elapsedSec * obtenerVelocidadAvatarMps(avatarState);
+          if (traveledMeters >= (avatarState.totalMeters || 0)) {
+            sincronizarTrayectoHastaAhora();
+          } else {
+            const pos = calcularPosicionEnRutaPorDistancia(avatarState, traveledMeters);
+            publicAvatarMarker.setLngLat([pos.lng, pos.lat]);
+            if (avatarState.mode === 'flight') {
+              publicPlaneHeadingDeg = (Math.atan2(pos.dx, pos.dy) * 180) / Math.PI;
+              const angle = calcularAnguloPantallaAvion(pos.dx, pos.dy);
+              if (Math.abs(angle - publicPlaneAngleDeg) > 1) {
+                publicPlaneAngleDeg = angle;
+                actualizarAspectoAvatarPublico();
+              }
+            } else {
+              const wantRight = calcularFacingPantallaAvatar(pos.dx, pos.dy, pos.lng, pos.lat);
+              if (wantRight !== publicAvatarFacingRight) {
+                publicAvatarFacingRight = wantRight;
+                actualizarAspectoAvatarPublico();
+              }
             }
           }
         }
@@ -2852,7 +3096,6 @@
     async function aplicarConfigAvatarPublico(rawCfg) {
       publicAvatarConfig = normalizarConfigAvatar(rawCfg);
       guardarConfigLocalAvatar(publicAvatarConfig);
-      renderizarRegalosSantaEnMapa();
 
       if (!publicAvatarConfig.enabled) {
         if (avatarAnimId) { cancelAnimationFrame(avatarAnimId); avatarAnimId = null; }
@@ -2910,16 +3153,6 @@
                 avatarState = JSON.parse(payload.new.value);
                 guardarEstadoLocalAvatar(avatarState);
                 posicionarMarcadorEnEstadoActual();
-              } catch (_) {}
-            }
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config', filter: `key=eq.${SANTA_GIFTS_KEY}` }, (payload) => {
-            if (payload.eventType === 'DELETE') { santaGifts = []; renderizarRegalosSantaEnMapa(); }
-            else if (payload.new && typeof payload.new.value === 'string') {
-              try {
-                const parsed = JSON.parse(payload.new.value);
-                santaGifts = Array.isArray(parsed) ? parsed : [];
-                renderizarRegalosSantaEnMapa();
               } catch (_) {}
             }
           })
@@ -3149,19 +3382,6 @@
         document.getElementById('wxConditionBanner').textContent = 'No se pudieron obtener los datos meteorológicos.';
       }
     }
-    function renderizarMarcadoresMeteorologicos() {
-      weatherMarkers.forEach(m => m.remove()); weatherMarkers = [];
-      const filterCode = document.getElementById('airportFilter').value;
-      AEROPUERTOS_ESPANA.filter(a => a.code !== 'OTHER' && (filterCode === 'ALL' || a.code === filterCode)).forEach(airport => {
-        const wrap = document.createElement('div'); wrap.className = 'wx-marker';
-        const inner = document.createElement('div'); inner.className = 'wx-marker-inner';
-        const pill = document.createElement('div'); pill.className = 'wx-marker-pill'; pill.textContent = `${airport.code} · Radar`;
-        const badge = document.createElement('div'); badge.className = 'wx-marker-badge'; badge.appendChild(crearLogoRadarMeteorologico());
-        inner.appendChild(pill); inner.appendChild(badge); wrap.appendChild(inner);
-        wrap.addEventListener('click', (ev) => { ev.stopPropagation(); abrirTarjetaMeteorologiaAeropuerto(airport); });
-        weatherMarkers.push(new mapboxgl.Marker({ element: wrap, anchor: 'bottom' }).setLngLat(airport.center).addTo(map));
-      });
-    }
 
     const WIZARD_STEPS = [{label:'Ubicación'},{label:'Tipo'},{label:'Nombre'},{label:'Aeropuerto'},{label:'Tu nombre'},{label:'Correo'},{label:'Cono'},{label:'Descripción'},{label:'Foto'}];
     let currentWizardStep = 0;
@@ -3243,7 +3463,6 @@
 
     async function cargarTodo() {
       await cargarEstadoBotonAnadirPunto();
-      await cargarRegalosSanta();
       await cargarConfigAvatarPublico();
       const [{ data: spotsData }, { data: servicesData }] = await Promise.all([
         sb.from('spotting_spots').select('*').order('created_at', { ascending: false }),
@@ -3252,21 +3471,33 @@
       knownSpots = Array.isArray(spotsData) ? spotsData : [];
       approvedSpots = knownSpots.filter(r => r.status === 'approved');
       allServices = Array.isArray(servicesData) ? servicesData.filter(srv => srv.service_type !== 'config') : [];
-      renderizarMarcadoresAprobados(); renderizarConosVision(approvedSpots); renderizarMarcadoresServicios(); renderizarMarcadoresMeteorologicos(); actualizarHudSolarFijo();
+      renderizarEnPartes();
+      actualizarHudSolarFijo();
     }
-    function filtrarAeropuerto() {
-      const code = document.getElementById('airportFilter').value;
-      guardarAeropuertoSeleccionado(code);
-      const target = AEROPUERTOS_CENTROS[code] || AEROPUERTOS_CENTROS.ALL;
-      map.flyTo({ center: target.center, zoom: target.zoom, pitch: 0 });
-      renderizarMarcadoresAprobados(); renderizarConosVision(approvedSpots); renderizarMarcadoresServicios(); renderizarMarcadoresMeteorologicos(); actualizarHudSolarFijo();
-    }
-    function renderizarMarcadoresAprobados() {
+
+    const raf = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const yieldFrame = (ms = 25) => new Promise(resolve => setTimeout(resolve, ms));
+    let renderInPartsToken = 0;
+
+    async function renderizarEnPartes() {
+      const token = ++renderInPartsToken;
+
       spotMarkers.forEach(m => m.remove()); spotMarkers = [];
+      serviceMarkers.forEach(m => m.remove()); serviceMarkers = [];
+      weatherMarkers.forEach(m => m.remove()); weatherMarkers = [];
+
       const filterCode = document.getElementById('airportFilter').value;
       const visibleSpots = approvedSpots.filter(s => filterCode === 'ALL' || s.airport_code === filterCode);
+      const visibleServices = allServices.filter(srv => filterCode === 'ALL' || srv.airport_code === filterCode);
+      const visibleAirports = AEROPUERTOS_ESPANA.filter(a => a.code !== 'OTHER' && (filterCode === 'ALL' || a.code === filterCode));
+
       document.getElementById('spotsCounter').textContent = `📸 ${visibleSpots.length} visibles · ${approvedSpots.length} aprobados`;
-      visibleSpots.forEach(spot => {
+
+      await raf();
+      if (token !== renderInPartsToken) return;
+
+      for (const spot of visibleSpots) {
+        if (token !== renderInPartsToken) return;
         const tipoKey = obtenerTipoPunto(spot), esServicio = tipoKey !== 'spotting';
         const wrap = document.createElement('div'); wrap.className = 'spot-marker' + (esServicio ? ' is-service' : '');
         const inner = document.createElement('div'); inner.className = 'spot-marker-inner';
@@ -3276,12 +3507,15 @@
         else inner.appendChild(crearPinUbicacionSpotting());
         wrap.appendChild(inner); wrap.addEventListener('click', () => abrirDetalleSpot(spot));
         spotMarkers.push(new mapboxgl.Marker({ element: wrap, anchor: 'bottom' }).setLngLat([spot.lng, spot.lat]).addTo(map));
-      });
-    }
-    function renderizarMarcadoresServicios() {
-      serviceMarkers.forEach(m => m.remove()); serviceMarkers = [];
-      const filterCode = document.getElementById('airportFilter').value;
-      allServices.filter(srv => filterCode === 'ALL' || srv.airport_code === filterCode).forEach(srv => {
+        await yieldFrame(20);
+      }
+
+      if (token !== renderInPartsToken) return;
+      renderizarConosVision(approvedSpots);
+      await yieldFrame(25);
+
+      for (const srv of visibleServices) {
+        if (token !== renderInPartsToken) return;
         const meta = TIPOS_RECURSO[srv.service_type] || { icon: '🧭', label: 'Recurso' };
         const wrap = document.createElement('div'); wrap.className = 'service-marker';
         const inner = document.createElement('div'); inner.className = 'service-marker-inner';
@@ -3290,7 +3524,29 @@
         inner.appendChild(pill); inner.appendChild(badge); wrap.appendChild(inner);
         wrap.addEventListener('click', () => abrirDetalleServicio(srv));
         serviceMarkers.push(new mapboxgl.Marker({ element: wrap, anchor: 'bottom' }).setLngLat([srv.lng, srv.lat]).addTo(map));
-      });
+        await yieldFrame(20);
+      }
+
+      for (const airport of visibleAirports) {
+        if (token !== renderInPartsToken) return;
+        const wrap = document.createElement('div'); wrap.className = 'wx-marker';
+        const inner = document.createElement('div'); inner.className = 'wx-marker-inner';
+        const pill = document.createElement('div'); pill.className = 'wx-marker-pill'; pill.textContent = `${airport.code} · Radar`;
+        const badge = document.createElement('div'); badge.className = 'wx-marker-badge'; badge.appendChild(crearLogoRadarMeteorologico());
+        inner.appendChild(pill); inner.appendChild(badge); wrap.appendChild(inner);
+        wrap.addEventListener('click', (ev) => { ev.stopPropagation(); abrirTarjetaMeteorologiaAeropuerto(airport); });
+        weatherMarkers.push(new mapboxgl.Marker({ element: wrap, anchor: 'bottom' }).setLngLat(airport.center).addTo(map));
+        await yieldFrame(20);
+      }
+    }
+
+    function filtrarAeropuerto() {
+      const code = document.getElementById('airportFilter').value;
+      guardarAeropuertoSeleccionado(code);
+      const target = AEROPUERTOS_CENTROS[code] || AEROPUERTOS_CENTROS.ALL;
+      map.flyTo({ center: target.center, zoom: target.zoom, pitch: 0 });
+      renderizarEnPartes();
+      actualizarHudSolarFijo();
     }
     function abrirDetalleServicio(srv) {
       const meta = TIPOS_RECURSO[srv.service_type] || { icon: '🧭', label: 'Recurso' };
@@ -3336,7 +3592,7 @@
     }
 
     setInterval(actualizarHudSolarFijo, 60000);
-    setInterval(() => { cargarEstadoBotonAnadirPunto(); cargarConfigAvatarPublico(); cargarRegalosSanta(); }, 15000);
+    setInterval(() => { cargarEstadoBotonAnadirPunto(); cargarConfigAvatarPublico(); }, 15000);
     map.on('rotate', () => {
       actualizarHudSolarFijo();
       actualizarRotacionAvionPorGiroMapa();
